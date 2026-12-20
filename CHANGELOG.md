@@ -20,7 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - CI tests Python 3.11 to 3.15, on actions/checkout, setup-python and upload-artifact v7 (Node 24).
-- The live golden-set workflow uploads its traces again (they were written to temporary folders outside `.traces/`).
+- The live golden-set workflow uploads its traces: they were written to temporary folders outside `.traces/`, and the upload skipped hidden folders.
 - A CI `package` job builds the sdist and wheel (no warnings allowed), installs the wheel into a clean environment and runs the golden set from it. An installed wheel now finds the repository from the working directory or `REFUND_AGENT_ROOT`, and says so clearly when it cannot.
 - `scripts/ollama.sh` and the live golden-set workflow take the model from `gateway.yaml`; the workflow installs the pinned requirements. `ollama.sh` no longer exits silently when `.env` or `gateway.yaml` is missing, and says so when no digest is pinned.
 - `.gitignore` covers editor and coding-assistant settings (`.vscode/`, `.cursor/`, `.claude/`, `CLAUDE.local.md`).

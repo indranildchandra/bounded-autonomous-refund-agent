@@ -35,3 +35,4 @@ jobs:
         with:
           name: traces
           path: .traces/
+          include-hidden-files: true   # .traces/ is a hidden folder, skipped by default
