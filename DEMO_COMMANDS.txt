@@ -9,4 +9,5 @@ make trace           # step-by-step view of the failing case: bad tool data, cor
 make demo-fix        # show and apply the fix to the order-data checks
 make eval-v2         # re-run against the paise API: all pass again
 make guardrails      # 9 injected failures and the safety net that catches each one
+make parlant         # optional (after make parlant-setup once): Parlant chat in front of the agent, 4 checked conversations
 make reset           # back to normal: fix applied, kill switch off, traces deleted

@@ -31,6 +31,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.8", "mypy>=1.13", "types-PyYAML>=6.0"]
+# Optional conversation layer (examples/parlant). Installed into its own .venv-parlant by
+# `make parlant-setup`; the core agent never imports it. Pinned: tested with 4.0.9.
+parlant = ["parlant[litellm]==4.0.9"]
 
 [project.scripts]
 refund-agent = "refund_agent.__main__:main"

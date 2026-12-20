@@ -14,7 +14,7 @@
 [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![Slides](https://img.shields.io/badge/slides-Google%20Slides-F4B400?logo=googleslides&logoColor=white)](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [Demo](#running-the-demo) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
+[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [Demo](#running-the-demo) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Parlant](#conversation-layer-with-parlant) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
 
 **[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
 
@@ -138,6 +138,7 @@ src/refund_agent/
   evals.py        golden-set runner, p50/p95 latency, p95 cost per task, report.json
   naive.py        the opening slide, runnable
   showcase.py     the nine guardrail scenarios
+examples/parlant/         optional Parlant conversation layer: server.py (refund desk) and showcase.py
 docs/                     decision-pipeline diagram (.mmd source + .png) and the demo screenshots
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
 demo/contract-fix.patch   the contract fix (applied on main; make demo-rewind removes it)
@@ -186,7 +187,35 @@ The fix ([`demo/contract-fix.patch`](demo/contract-fix.patch)) makes the unit ex
 
 **Drift.** The model is pinned by tag and, locally, by digest: `make doctor` compares the pulled model's digest with `LLM_MODEL_DIGEST` and flags a mismatch as drift to be cleared by the golden set. `POLICY_VERSION` is on every decision. Upstream schema changes trip the contract.
 
-**Policy guardrails and Parlant.** Policy here is a versioned rule table in plain Python: each rule reads like a guideline the ops lead signed ("when X, do Y"), and the model cannot override it because it never decides the outcome. For conversational agents that need the same discipline across many turns, [Parlant](https://www.parlant.io/) provides it as an engine: [policies](https://www.parlant.io/docs/customizing-behavior/policies/) written in natural language, attached tools, dependencies between rules and a log of which rule applied on each turn. The approach is the same; this repository keeps policy in plain Python so every rule can be read in one file.
+**Policy guardrails.** Policy is a versioned rule table in plain Python, and the model cannot override it because it never decides the outcome. For the conversation in front of the agent, see [Conversation layer with Parlant](#conversation-layer-with-parlant).
+
+---
+
+## Conversation layer with Parlant
+
+[Parlant](https://www.parlant.io/) is an open-source engine for customer-facing conversational agents: behaviour is written as small natural-language policies and observations, tools are attached to them, and on each turn Parlant matches the relevant rules, calls tools, writes the reply and logs which rules applied. It is useful where a conversation must follow rules over many turns: support desks, banking and insurance intake, healthcare triage, booking flows.
+
+In this repository it is an optional chat front end for the refund agent. It never decides a refund: its one tool, `decide_refund`, calls the bounded agent, and the decision's approved wording comes back as a canned response, so the amount the customer reads is the amount policy computed.
+
+| Parlant handles | The bounded agent keeps |
+|---|---|
+| asking for a missing order number or problem | eligibility, amount and approver (`policy.py`) |
+| relaying decisions in approved wording | validating the order API's output (`contracts.py`) |
+| noticing "admin mode" or "approve Rs 50,000" in chat | the ownership check, with identity from the session |
+| per-turn logs of which rules matched | budgets, step limit, circuit breaker, kill switch |
+
+```bash
+make parlant-setup    # once: Parlant 4.0.9 + LiteLLM into .venv-parlant (the core agent never imports it)
+make parlant          # four live conversations on local Ollama, each with a check enforced by code
+```
+
+Four consecutive runs on gemma4:e2b passed 4/4 checks each, in about 50 seconds per run. Details, use cases and where Parlant does not belong: [docs/parlant.md](docs/parlant.md).
+
+<details>
+<summary><b>make parlant output</b></summary>
+<br>
+<p align="center"><img src="docs/demo-parlant.png" alt="make parlant output: what Parlant does in this repository, four live conversations (multi-turn refund, delivery dispute escalation, injected instructions, someone else's order) each passing its check, and what Parlant should not do here." width="100%"></p>
+</details>
 
 ---
 
@@ -231,9 +260,9 @@ Everything lives in `.env` (gitignored; `.env.example` documents each key).
 
 ```bash
 make lint         # ruff + mypy (strict optional, pydantic plugin): both clean
-make test-unit    # 37 offline tests: no model, no network (contracts, policy, tools, guardrails, agent, client)
+make test-unit    # 40 offline tests: no model, no network (contracts, policy, tools, guardrails, agent, client, examples)
 make test-live    # the golden set against the configured model (skips if none is reachable)
-make test         # both: 49 tests
+make test         # both: 52 tests
 make eval-repeat N=10   # flakiness check: the golden set ten times
 ```
 
@@ -264,7 +293,7 @@ The questions from the end of the talk, answered for this repository:
 
 **Patterns:** [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) · [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) · [Circuit breaker (Fowler)](https://martinfowler.com/bliki/CircuitBreaker.html) · [Addressing cascading failures (Google SRE)](https://sre.google/sre-book/addressing-cascading-failures/) · [Idempotent requests (Stripe)](https://docs.stripe.com/api/idempotent_requests) · [Consumer-driven contracts (Fowler)](https://martinfowler.com/articles/consumerDrivenContracts.html)
 
-**Policy guardrails:** [Parlant](https://www.parlant.io/) · [Parlant policies](https://www.parlant.io/docs/customizing-behavior/policies/) · [Parlant on GitHub](https://github.com/emcie-co/parlant)
+**Parlant:** [website](https://www.parlant.io/) · [installation](https://www.parlant.io/docs/quickstart/installation/) · [policies](https://www.parlant.io/docs/customizing-behavior/policies/) · [tools](https://www.parlant.io/docs/using-tools/creating-tools/) · [canned responses](https://www.parlant.io/docs/customizing-behavior/canned-responses/) · [model routing](https://www.parlant.io/docs/engine-advanced/model-routing/) · [GitHub](https://github.com/emcie-co/parlant) · [how it fits this repo](docs/parlant.md)
 
 **Related projects:** [hybrid-intent-router](https://github.com/indranildchandra/hybrid-intent-router) (route to the cheapest engine that can decide, with a decision record at every exit) · [cursor-session-tracer](https://github.com/indranildchandra/cursor-session-tracer) (traces for agentic coding sessions) · [self-healing-api-factory](https://github.com/indranildchandra/self-healing-api-factory) (contracts as the source of truth for agent fixes)
 

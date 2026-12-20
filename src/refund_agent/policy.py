@@ -136,6 +136,7 @@ REPLIES = {
     "reason_unclear": "We'd like to help. Could you tell us what went wrong with the order, and which item?",
     "missing_order_id": "Which order is this about? Please reply with the order number.",
     "order_not_found": "We couldn't find that order number. Could you double-check it?",
+    "not_order_owner": "We couldn't find that order on your account. Please check the order number.",
 }
 DEFAULT_REPLY = "Thanks for reaching out. A member of our team will review this and get back to you within 24 hours."
 

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Optional Parlant conversation layer (`examples/parlant`): a refund desk whose one tool calls the bounded agent, and a showcase (`make parlant`) with four checked live conversations on local Ollama. Parlant is an optional extra installed into its own environment; the core agent does not import it.
+- `docs/parlant.md`: what Parlant is for, its use cases, and where it does and does not fit this repository.
+- A customer reply for orders that belong to another account.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

@@ -17,6 +17,10 @@ The runnable companion to the "Bounded Autonomy" session: a refund-approval agen
 - Changing a policy rule means bumping `POLICY_VERSION` and re-running the golden set.
 - The store clock is pinned (`STORE_TODAY`); do not use `date.today()` in policy.
 
+## Parlant (optional)
+
+`examples/parlant/` is a conversation layer in front of the agent. It must never decide a refund: its only tool calls `agent.handle` and relays `reply_to_customer` as a canned response. It runs in `.venv-parlant` (`make parlant-setup`); nothing under `src/` may import `parlant`. `server.py` must not use `from __future__ import annotations` (Parlant's `@p.tool` inspects the real `ToolContext` annotation).
+
 ## Commands
 
 ```bash

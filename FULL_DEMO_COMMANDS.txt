@@ -35,6 +35,11 @@ make eval-v3                 # run the 12 cases when the order API adds a field 
 make ask                     # run one sample refund ticket and print the agent's decision as JSON
 make eval-repeat N=5         # run the 12 cases 5 times in a row to check the results are stable
 
+# ---- Parlant conversation layer (optional) --------------------------------------------------
+make parlant-setup           # once: install Parlant into its own environment and download the embedding model it needs
+make parlant                 # show where Parlant fits and where it does not, with 4 live chat conversations and checks
+make parlant-clean           # delete the Parlant environment and its cache
+
 # ---- Backup model ---------------------------------------------------------------------------
 ollama pull gemma4:e4b                                                     # download the larger backup model
 LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=c6eb396dbd59 make doctor eval        # health check and run the 12 cases on the backup model

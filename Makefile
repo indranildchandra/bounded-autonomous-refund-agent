@@ -1,5 +1,6 @@
 .PHONY: help setup doctor ollama-up ollama-status ollama-down ollama-kill naive eval eval-v2 eval-v3 eval-repeat \
-        trace guardrails ask demo demo-rewind demo-fix demo-state reset lint test test-unit test-live lock clean diagram
+        trace guardrails ask demo demo-rewind demo-fix demo-state reset lint test test-unit test-live lock clean diagram \
+        parlant-setup parlant parlant-clean
 
 PY := .venv/bin/python
 CASE ?= GS-01
@@ -33,6 +34,11 @@ help:
 	@echo "    make ollama-down    Unload the model; stop Ollama only if this repo started it"
 	@echo "    make ollama-kill    Emergency: unload all models, stop every Ollama process"
 	@echo "    make reset          Contract fixed, kill switch off, traces cleared"
+	@echo ""
+	@echo "  Parlant conversation layer (optional, docs/parlant.md)"
+	@echo "    make parlant-setup  Install Parlant into .venv-parlant and pull the embedding model (once)"
+	@echo "    make parlant        Where Parlant fits and where it does not, with 4 live conversations"
+	@echo "    make parlant-clean  Remove .venv-parlant and the Parlant cache"
 	@echo ""
 	@echo "  Docs"
 	@echo "    make diagram        Re-render docs/refund-agent-decision-pipeline.png from the .mmd (needs Node + Chrome)"
@@ -109,7 +115,7 @@ reset:
 	@echo "reset: contract fixed, kill switch off, traces cleared"
 
 lint:
-	@$(PY) -m ruff check src tests
+	@$(PY) -m ruff check src tests examples
 	@$(PY) -m mypy
 
 test:
@@ -120,6 +126,22 @@ test-unit:
 
 test-live:
 	@$(PY) -m pytest -m live -v
+
+PARLANT_EMBED_MODEL_TAG ?= nomic-embed-text
+parlant-setup:
+	@if command -v uv >/dev/null 2>&1; then \
+		uv venv --python 3.12 .venv-parlant && uv pip install --python .venv-parlant/bin/python -e '.[parlant]'; \
+	else \
+		python3 -m venv .venv-parlant && .venv-parlant/bin/python -m pip install -q -e '.[parlant]'; \
+	fi
+	@ollama show $(PARLANT_EMBED_MODEL_TAG) >/dev/null 2>&1 || ollama pull $(PARLANT_EMBED_MODEL_TAG)
+	@echo "parlant ready. next: make parlant"
+
+parlant:
+	@$(PY) examples/parlant/showcase.py
+
+parlant-clean:
+	rm -rf .venv-parlant .parlant
 
 # Uses the official Mermaid CLI with the locally installed Chrome (no bundled browser download).
 CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome

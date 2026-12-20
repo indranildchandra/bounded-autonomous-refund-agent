@@ -229,3 +229,5 @@ __marimo__/
 .traces/
 .run/
 .killswitch
+.venv-parlant/
+.parlant/
