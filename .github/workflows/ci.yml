@@ -1,0 +1,54 @@
+name: CI
+
+# Every push and PR: everything that needs no model. The live golden set has its own workflow.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e '.[dev]'
+      - name: Offline tests (contracts, policy, tools, guardrails, agent with labelled model, client)
+        run: python -m pytest -m "not live" -v
+
+  demo-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: main ships the fixed contract, and the demo patch still rewinds cleanly
+        run: git apply -R --check demo/contract-fix.patch
+      - name: Rewound contract + customer change fails exactly GS-01, fixed contract passes
+        run: |
+          python -m pip install -e '.[dev]'
+          cat > /tmp/story.py <<'EOF'
+          import os, sys
+          sys.path.insert(0, "tests")
+          os.environ["STORE_API_VERSION"] = "2"
+          from fakes import LabelModel
+          from refund_agent import agent, evals
+          cases = evals.load_cases()
+          _, results = evals.run(rt=agent.Runtime(chat=LabelModel(cases)))
+          print(sorted(r.case["id"] for r in results if not r.passed))
+          EOF
+          git apply -R demo/contract-fix.patch
+          test "$(python /tmp/story.py)" = "['GS-01']"
+          git apply demo/contract-fix.patch
+          test "$(python /tmp/story.py)" = "[]"
+      - name: shellcheck scripts
+        run: shellcheck -S warning scripts/*.sh

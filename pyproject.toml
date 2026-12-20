@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bounded-autonomous-agents"
+version = "0.1.0"
+description = "A refund-approval agent engineered like a distributed system: explicit state machine, contracts at the tool boundary, deterministic policy, golden-set gate, traces and guardrails. Runs on Ollama, local or cloud."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Indranil Chandra" }]
+keywords = ["agents", "llm", "ollama", "evals", "guardrails", "golden-set", "tracing", "pydantic", "forward-deployed-engineering"]
+dependencies = [
+    "pydantic>=2.9,<3",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+refund-agent = "refund_agent.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/indranildchandra/bounded-autonomous-agents"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: calls a real model through Ollama (skipped when none is reachable)",
+]
+addopts = "-ra"

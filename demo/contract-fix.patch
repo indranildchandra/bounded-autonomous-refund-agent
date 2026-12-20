@@ -1,0 +1,40 @@
+--- a/src/refund_agent/contracts.py
++++ b/src/refund_agent/contracts.py
+@@ -19,7 +19,7 @@
+ 
+ 
+ class OrderItem(BaseModel):
+-    model_config = ConfigDict(frozen=True)
++    model_config = ConfigDict(extra="forbid", frozen=True)
+ 
+     sku: str
+     name: str
+@@ -29,7 +29,8 @@
+ 
+ 
+ class Order(BaseModel):
+-    model_config = ConfigDict(frozen=True)
++    # extra="forbid": an upstream field we have never seen is a contract change, not noise.
++    model_config = ConfigDict(extra="forbid", frozen=True)
+ 
+     order_id: str
+     customer_id: str
+@@ -37,8 +38,18 @@
+     delivered_on: date | None
+     refund_status: Literal["none", "refunded"]
+     currency: Literal["INR"]
++    money_unit: Literal["major", "minor"] = "major"
+     items: list[OrderItem] = Field(min_length=1)
+ 
++    @model_validator(mode="before")
++    @classmethod
++    def _money_in_rupees(cls, raw: Any) -> Any:
++        """Normalise money at the boundary, once: everything downstream sees rupees."""
++        if isinstance(raw, dict) and raw.get("money_unit") == "minor":
++            items = [{**i, "unit_price": Decimal(i["unit_price"]) / 100} for i in raw.get("items", [])]
++            raw = {**raw, "items": items, "money_unit": "major"}
++        return raw
++
+     def items_by_sku(self) -> dict[str, OrderItem]:
+         return {item.sku: item for item in self.items}
+ 

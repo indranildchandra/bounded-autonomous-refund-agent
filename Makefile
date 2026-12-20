@@ -1,0 +1,121 @@
+.PHONY: help setup doctor ollama-up ollama-status ollama-down ollama-kill naive eval eval-v2 eval-v3 eval-repeat \
+        trace guardrails ask demo demo-rewind demo-fix demo-state reset test test-unit test-live lock clean
+
+PY := .venv/bin/python
+CASE ?= GS-01
+N ?= 5
+
+help:
+	@echo "bounded-autonomous-agents: targets"
+	@echo ""
+	@echo "  Setup"
+	@echo "    make setup          Python env (.venv via uv, else venv + pip)"
+	@echo "    make ollama-up      Start Ollama only if not running, pull + warm the model"
+	@echo "    make doctor         Gateway, model, pinned digest, guardrails, one live call"
+	@echo ""
+	@echo "  The demo, in order (DEMO_COMMANDS.txt; everything: FULL_DEMO_COMMANDS.txt)"
+	@echo "    make demo-rewind    Put the tool contract back to the version that shipped"
+	@echo "    make naive          The opening-slide agent: unbounded loop, direct writes"
+	@echo "    make eval           Golden set against order API v1 (the CI gate)"
+	@echo "    make eval-v2        Golden set after the customer's change: money in paise"
+	@echo "    make trace          Render the latest eval's trace for CASE (default GS-01)"
+	@echo "    make demo-fix       Show and apply the contract fix"
+	@echo "    make guardrails     One injected fault per scenario, and where it is caught"
+	@echo "    make demo           All of the above, paced, with a pause between beats"
+	@echo ""
+	@echo "  Verify"
+	@echo "    make test           Offline unit tests + live golden set (live skips with no model)"
+	@echo "    make test-unit      Offline only: no model, no network"
+	@echo "    make eval-repeat    Golden set N times (default 5): flakiness check"
+	@echo ""
+	@echo "  Teardown"
+	@echo "    make ollama-down    Unload the model; stop Ollama only if this repo started it"
+	@echo "    make ollama-kill    Emergency: unload all models, stop every Ollama process"
+	@echo "    make reset          Contract fixed, kill switch off, traces cleared"
+
+setup:
+	@if command -v uv >/dev/null 2>&1; then \
+		uv venv --python 3.12 .venv && uv pip install --python $(PY) -e '.[dev]'; \
+	else \
+		python3 -m venv .venv && $(PY) -m pip install -q --upgrade pip && $(PY) -m pip install -q -e '.[dev]'; \
+	fi
+	@test -f .env || cp .env.example .env
+	@echo "setup done. next: make ollama-up && make doctor"
+
+doctor:
+	@$(PY) -m refund_agent doctor
+
+ollama-up:
+	@./scripts/ollama.sh up
+
+ollama-status:
+	@./scripts/ollama.sh status
+
+ollama-down:
+	@./scripts/ollama.sh down
+
+ollama-kill:
+	@./scripts/ollama.sh kill
+
+naive:
+	@$(PY) -m refund_agent naive
+
+eval:
+	@STORE_API_VERSION=1 $(PY) -m refund_agent eval
+
+# Demo targets never fail the make: a red golden set is the point of the beat.
+eval-v2:
+	@STORE_API_VERSION=2 $(PY) -m refund_agent eval || true
+
+eval-v3:
+	@STORE_API_VERSION=3 $(PY) -m refund_agent eval || true
+
+eval-repeat:
+	@$(PY) -m refund_agent eval --repeat $(N)
+
+trace:
+	@$(PY) -m refund_agent trace --case $(CASE)
+
+guardrails:
+	@$(PY) -m refund_agent guardrails
+
+ask:
+	@$(PY) -m refund_agent ask --customer C-1001 --order ORD-5001 "The ceramic mug arrived shattered. Refund please."
+
+demo:
+	@./scripts/demo.sh
+
+demo-state:
+	@if git apply -R --check demo/contract-fix.patch 2>/dev/null; then echo "contract: FIXED (strict, money-unit aware)"; \
+	elif git apply --check demo/contract-fix.patch 2>/dev/null; then echo "contract: REWOUND (the lenient version that shipped)"; \
+	else echo "contract: modified by hand; 'git checkout src/refund_agent/contracts.py' restores it"; fi
+
+demo-rewind:
+	@if git apply -R --check demo/contract-fix.patch 2>/dev/null; then \
+		git apply -R demo/contract-fix.patch && echo "contract rewound to the version that shipped: lenient, unaware of money units"; \
+	else echo "contract already rewound"; fi
+
+demo-fix:
+	@if git apply --check demo/contract-fix.patch 2>/dev/null; then \
+		./scripts/show-patch.sh demo/contract-fix.patch && git apply demo/contract-fix.patch && echo "" && echo "applied: the tool contract now knows its units and refuses fields it has never seen"; \
+	else echo "contract already fixed"; fi
+
+reset:
+	@$(MAKE) --no-print-directory demo-fix >/dev/null; rm -f .killswitch; rm -rf .traces
+	@echo "reset: contract fixed, kill switch off, traces cleared"
+
+test:
+	@$(PY) -m pytest
+
+test-unit:
+	@$(PY) -m pytest -m "not live"
+
+test-live:
+	@$(PY) -m pytest -m live -v
+
+lock:
+	uv pip compile pyproject.toml --extra dev -o requirements.lock
+
+clean:
+	rm -rf .traces .pytest_cache build *.egg-info src/*.egg-info
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

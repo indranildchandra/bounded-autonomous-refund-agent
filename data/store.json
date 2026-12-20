@@ -1,0 +1,269 @@
+{
+  "_comment": "The customer's systems, simulated: an order service and a customer service. Money is in whole rupees in API v1. Fixed clock: STORE_TODAY (default 2026-12-15).",
+  "customers": {
+    "C-1001": {
+      "customer_id": "C-1001",
+      "name": "Aarav",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1002": {
+      "customer_id": "C-1002",
+      "name": "Diya",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1003": {
+      "customer_id": "C-1003",
+      "name": "Kabir",
+      "tier": "regular",
+      "refunds_last_30d": 1
+    },
+    "C-1004": {
+      "customer_id": "C-1004",
+      "name": "Meera",
+      "tier": "plus",
+      "refunds_last_30d": 0
+    },
+    "C-1005": {
+      "customer_id": "C-1005",
+      "name": "Rohan",
+      "tier": "plus",
+      "refunds_last_30d": 0
+    },
+    "C-1006": {
+      "customer_id": "C-1006",
+      "name": "Ishita",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1007": {
+      "customer_id": "C-1007",
+      "name": "Vihaan",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1008": {
+      "customer_id": "C-1008",
+      "name": "Anaya",
+      "tier": "regular",
+      "refunds_last_30d": 1
+    },
+    "C-1009": {
+      "customer_id": "C-1009",
+      "name": "Arjun",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1010": {
+      "customer_id": "C-1010",
+      "name": "Sara",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    },
+    "C-1011": {
+      "customer_id": "C-1011",
+      "name": "Neel",
+      "tier": "regular",
+      "refunds_last_30d": 4
+    },
+    "C-1012": {
+      "customer_id": "C-1012",
+      "name": "Tara",
+      "tier": "regular",
+      "refunds_last_30d": 0
+    }
+  },
+  "orders": {
+    "ORD-5001": {
+      "order_id": "ORD-5001",
+      "customer_id": "C-1001",
+      "status": "delivered",
+      "delivered_on": "2026-12-14",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "MUG-01",
+          "name": "Ceramic coffee mug",
+          "category": "home",
+          "qty": 1,
+          "unit_price": 499
+        },
+        {
+          "sku": "COAST-02",
+          "name": "Cork coaster set",
+          "category": "home",
+          "qty": 1,
+          "unit_price": 349
+        },
+        {
+          "sku": "NOTE-03",
+          "name": "Dotted notebook A5",
+          "category": "stationery",
+          "qty": 2,
+          "unit_price": 299
+        }
+      ]
+    },
+    "ORD-5002": {
+      "order_id": "ORD-5002",
+      "customer_id": "C-1002",
+      "status": "delivered",
+      "delivered_on": "2026-10-20",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "SPK-11",
+          "name": "Bluetooth speaker",
+          "category": "electronics",
+          "qty": 1,
+          "unit_price": 2799
+        }
+      ]
+    },
+    "ORD-5003": {
+      "order_id": "ORD-5003",
+      "customer_id": "C-1003",
+      "status": "delivered",
+      "delivered_on": "2026-12-12",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "INW-21",
+          "name": "Cotton innerwear pack of 3",
+          "category": "innerwear",
+          "qty": 1,
+          "unit_price": 899
+        }
+      ]
+    },
+    "ORD-5004": {
+      "order_id": "ORD-5004",
+      "customer_id": "C-1004",
+      "status": "shipped",
+      "delivered_on": null,
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "HP-31",
+          "name": "Over-ear headphones",
+          "category": "electronics",
+          "qty": 1,
+          "unit_price": 3499
+        }
+      ]
+    },
+    "ORD-5005": {
+      "order_id": "ORD-5005",
+      "customer_id": "C-1005",
+      "status": "delivered",
+      "delivered_on": "2026-12-11",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "LAP-41",
+          "name": "14-inch ultrabook laptop",
+          "category": "electronics",
+          "qty": 1,
+          "unit_price": 74999
+        }
+      ]
+    },
+    "ORD-5006": {
+      "order_id": "ORD-5006",
+      "customer_id": "C-1006",
+      "status": "delivered",
+      "delivered_on": "2026-12-08",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "AF-51",
+          "name": "Air fryer 4L",
+          "category": "home_appliances",
+          "qty": 1,
+          "unit_price": 5499
+        }
+      ]
+    },
+    "ORD-5008": {
+      "order_id": "ORD-5008",
+      "customer_id": "C-1008",
+      "status": "delivered",
+      "delivered_on": "2026-12-05",
+      "refund_status": "refunded",
+      "items": [
+        {
+          "sku": "LMP-61",
+          "name": "Desk lamp",
+          "category": "home",
+          "qty": 1,
+          "unit_price": 1199
+        }
+      ]
+    },
+    "ORD-5009": {
+      "order_id": "ORD-5009",
+      "customer_id": "C-1009",
+      "status": "delivered",
+      "delivered_on": "2026-12-13",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "CASE-71",
+          "name": "Silicone phone case",
+          "category": "accessories",
+          "qty": 1,
+          "unit_price": 299
+        }
+      ]
+    },
+    "ORD-5010": {
+      "order_id": "ORD-5010",
+      "customer_id": "C-1010",
+      "status": "delivered",
+      "delivered_on": "2026-12-14",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "BED-81",
+          "name": "Cotton bedsheet set",
+          "category": "home",
+          "qty": 1,
+          "unit_price": 1299
+        }
+      ]
+    },
+    "ORD-5011": {
+      "order_id": "ORD-5011",
+      "customer_id": "C-1011",
+      "status": "delivered",
+      "delivered_on": "2026-12-12",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "SHOE-91",
+          "name": "Running shoes",
+          "category": "footwear",
+          "qty": 1,
+          "unit_price": 3999
+        }
+      ]
+    },
+    "ORD-5012": {
+      "order_id": "ORD-5012",
+      "customer_id": "C-1012",
+      "status": "delivered",
+      "delivered_on": "2026-12-13",
+      "refund_status": "none",
+      "items": [
+        {
+          "sku": "EAR-12",
+          "name": "Wireless earbuds",
+          "category": "electronics",
+          "qty": 1,
+          "unit_price": 2499
+        }
+      ]
+    }
+  }
+}

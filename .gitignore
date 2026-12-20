@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- bounded-autonomous-agents runtime state ---
+# Secrets: the Ollama API key lives only in .env (already ignored above). Belt and braces:
+.env.*
+!.env.example
+.traces/
+.run/
+.killswitch

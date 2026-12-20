@@ -1,0 +1,47 @@
+# One-time setup
+git clone https://github.com/indranildchandra/bounded-autonomous-agents.git
+cd bounded-autonomous-agents
+brew install ollama
+make setup
+
+# Load and serve the model (gemma4:e2b; skips anything already running)
+make ollama-up
+make ollama-status
+make doctor
+
+# Before going on stage
+make demo-rewind
+make demo-state
+make eval
+clear
+
+# The demo
+make naive
+make eval
+make eval-v2
+make trace
+make demo-fix
+make eval-v2
+make guardrails
+
+# Or all of it, with Enter between steps
+make demo
+
+# Extras
+make trace CASE=GS-09
+make eval-v3
+make ask
+make eval-repeat N=5
+
+# Backup model
+ollama pull gemma4:e4b
+LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=c6eb396dbd59 make doctor eval
+
+# Teardown
+make reset
+make ollama-down
+
+# Emergency reset
+make ollama-kill
+make ollama-up
+make doctor

@@ -1,0 +1,136 @@
+"""Command line: doctor, ask, eval, trace, naive, guardrails. See `refund-agent --help`."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import urllib.request
+
+from . import agent, evals, llm, naive, showcase, traceview
+from .config import settings
+from .contracts import Ticket
+from .ui import c, money, rule
+
+
+def cmd_doctor(_: argparse.Namespace) -> int:
+    s = settings()
+    where = "Ollama Cloud" if s.base_url.startswith("https://") else "local Ollama"
+    print(rule("doctor"))
+    print(f"  gateway        {s.base_url}  ({where})")
+    print(f"  model          {s.model}   think={s.think}")
+    if where == "Ollama Cloud":
+        print(f"  api key        {'set' if s.api_key else c('MISSING: set OLLAMA_API_KEY in .env', 'red')}")
+    else:
+        try:
+            with urllib.request.urlopen(f"{s.base_url}/api/tags", timeout=5) as r:
+                tags = {m["name"]: m["digest"] for m in json.load(r)["models"]}
+        except Exception as e:  # noqa: BLE001
+            print(c(f"  server         not reachable ({e}); run: make ollama-up", "red"))
+            return 1
+        digest = tags.get(s.model) or tags.get(f"{s.model}:latest")
+        if not digest:
+            print(c("  model          not pulled; run: make ollama-up", "red"))
+            return 1
+        pinned = digest.startswith(s.model_digest)
+        print(f"  digest         {digest[:12]}  " + (c("matches the pinned digest", "green") if pinned else
+              c(f"DRIFT: expected {s.model_digest}. Run the golden set before trusting it.", "yellow")))
+    print(f"  store api      v{s.store_api_version}   clock={s.today}")
+    print(f"  guardrails     steps<={s.max_steps}  tokens<={s.max_tokens_per_task}  cost<=${s.max_cost_per_task_usd}"
+          f"  breaker={s.breaker_threshold} fails  kill_switch={'ON' if s.kill_switch else 'off'}")
+    started = time.perf_counter()
+    try:
+        reply = llm.chat([{"role": "user", "content": "Reply with JSON {\"ok\": true}"}],
+                         schema={"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]})
+    except llm.LLMError as e:
+        print(c(f"  model call     FAILED: {e}", "red"))
+        return 1
+    print(f"  model call     {c('ok', 'green')}  {time.perf_counter() - started:.2f}s  reply={reply.content.strip()[:40]}")
+    return 0
+
+
+def cmd_ask(a: argparse.Namespace) -> int:
+    t = Ticket(ticket_id=a.ticket_id, customer_id=a.customer, order_id=a.order, message=a.message)
+    decision, tracer = agent.handle(t)
+    print(json.dumps(decision.model_dump(mode="json"), indent=2))
+    print(c(f"trace: {tracer.path}", "grey"))
+    return 0
+
+
+def cmd_eval(a: argparse.Namespace) -> int:
+    only = set(a.cases.split(",")) if a.cases else None
+    s = settings()
+    worst = 0
+    for i in range(a.repeat):
+        started = time.perf_counter()
+        run_id, results = evals.run(only=only, workers=a.workers)
+        wall = time.perf_counter() - started
+        summary = evals.summarise(run_id, results)
+        report = evals.save_report(summary, results)
+        title = f"golden set  run {run_id}  model {s.model}  order API v{s.store_api_version}"
+        print(rule(title + (f"  ({i + 1}/{a.repeat})" if a.repeat > 1 else "")))
+        for r in results:
+            d = r.decision
+            mark = c("PASS", "green", "bold") if r.passed else c("FAIL", "red", "bold")
+            got = f"{d.outcome}/{d.reason_code}"
+            amt = money(d.amount) if d.outcome == "propose_refund" else ""
+            calls = c(f"{r.totals['llm_calls']} llm", "grey")
+            print(f"  {mark}  {r.case['id']}  {r.case['title'][:38]:<38}  {got:<38} {amt:>13}"
+                  f"  {calls}  {r.latency_s:5.2f}s")
+            for p in r.problems:
+                print(c(f"          {p}", "red"))
+        passed, total = summary["passed"], summary["total"]
+        color = "green" if passed == total else "red"
+        print(rule())
+        print(c(f"  {passed}/{total} passed", color, "bold")
+              + f"   wall {wall:.1f}s   p50 {summary['latency_p50_s']}s   p95 {summary['latency_p95_s']}s"
+              f"   tokens {summary['tokens_total']:,}   p95 cost/task ${summary['cost_per_task_p95_usd']:.6f}"
+              f"   model called on {summary['cases_calling_model']}/{total} cases")
+        if passed != total:
+            first = next(iter(summary["failures"]))
+            print(c(f"  inspect: make trace CASE={first}", "yellow"))
+        print(c(f"  report: {report}", "grey"))
+        worst = max(worst, total - passed)
+    return 1 if worst else 0
+
+
+def cmd_trace(a: argparse.Namespace) -> int:
+    run_id = a.run if a.run and a.run != "latest" else traceview.latest_run()
+    print(traceview.render(run_id, a.case, full=a.full))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="refund-agent", description="A bounded refund-approval agent.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("doctor", help="check the gateway, model, pinned digest and guardrail settings")
+
+    ask = sub.add_parser("ask", help="run one ticket")
+    ask.add_argument("message")
+    ask.add_argument("--customer", required=True)
+    ask.add_argument("--order")
+    ask.add_argument("--ticket-id", default="T-ADHOC")
+
+    ev = sub.add_parser("eval", help="run the golden set; exit 1 on any failure")
+    ev.add_argument("--cases", help="comma-separated case ids, e.g. GS-01,GS-09")
+    ev.add_argument("--repeat", type=int, default=1, help="run the set N times (flakiness check)")
+    ev.add_argument("--workers", type=int, default=4)
+
+    tr = sub.add_parser("trace", help="render a trace")
+    tr.add_argument("--run", default="latest")
+    tr.add_argument("--case", default="GS-01")
+    tr.add_argument("--full", action="store_true", help="include the prompt sent to the model")
+
+    sub.add_parser("naive", help="run the opening-slide agent: unbounded loop, direct writes")
+    sub.add_parser("guardrails", help="inject one fault per scenario and show where it is caught")
+
+    a = p.parse_args(argv)
+    handlers = {"doctor": cmd_doctor, "ask": cmd_ask, "eval": cmd_eval, "trace": cmd_trace,
+                "naive": lambda _: naive.main(), "guardrails": lambda _: showcase.main()}
+    return handlers[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

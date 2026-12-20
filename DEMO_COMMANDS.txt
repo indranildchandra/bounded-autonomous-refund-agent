@@ -1,0 +1,11 @@
+# Quick local run (Ollama and gemma4:e2b already up)
+make doctor
+make demo-rewind
+make naive
+make eval
+make eval-v2
+make trace
+make demo-fix
+make eval-v2
+make guardrails
+make reset
