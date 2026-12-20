@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Context for coding agents working in `bounded-autonomous-agents`.
+Context for coding agents working in `bounded-autonomous-refund-agent`.
 
 ## What this repo is
 

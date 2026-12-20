@@ -1,6 +1,6 @@
 # One-time setup
-git clone https://github.com/indranildchandra/bounded-autonomous-agents.git
-cd bounded-autonomous-agents
+git clone https://github.com/indranildchandra/bounded-autonomous-refund-agent.git
+cd bounded-autonomous-refund-agent
 brew install ollama
 make setup
 

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bounded-autonomous-agents"
+name = "bounded-autonomous-refund-agent"
 version = "0.1.0"
 description = "A refund-approval agent engineered like a distributed system: explicit state machine, contracts at the tool boundary, deterministic policy, golden-set gate, traces and guardrails. Runs on Ollama, local or cloud."
 readme = "README.md"
@@ -23,7 +23,7 @@ dev = ["pytest>=8.0"]
 refund-agent = "refund_agent.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/indranildchandra/bounded-autonomous-agents"
+Homepage = "https://github.com/indranildchandra/bounded-autonomous-refund-agent"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,20 +1,21 @@
 <div align="center">
 
-# bounded-autonomous-agents
+# bounded-autonomous-refund-agent
 
 **A refund-approval agent engineered like a distributed system: an explicit state machine, contracts on every tool boundary, policy as code, a golden set built with the workflow owner, traces per run, and guardrails that end in a person instead of a guess.**
 
 *The runnable companion to a session on taking agents from prototype to production inside a customer's stack. Plain Python, no agent framework. Model calls go to Ollama: a local model on your laptop, or Ollama Cloud, through one ~100-line stdlib client.*
 
-[![CI](https://github.com/indranildchandra/bounded-autonomous-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/indranildchandra/bounded-autonomous-agents/actions/workflows/ci.yml)
+[![CI](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20to%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Model](https://img.shields.io/badge/model-gemma4%3Ae2b%20via%20Ollama-lightgrey)
 ![Framework](https://img.shields.io/badge/agent%20framework-none-lightgrey)
+[![Slides](https://img.shields.io/badge/slides-Google%20Slides-F4B400?logo=googleslides&logoColor=white)](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-[Overview](#overview) · [Quickstart](#quickstart) · [The demo](#the-demo-in-five-minutes) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references)
+[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [The demo](#the-demo-in-five-minutes) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references)
 
-**Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
+**[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
 
 </div>
 
@@ -34,13 +35,15 @@ This repository takes that loop and engineers it, one directive at a time, for a
 
 Runtime dependencies: `pydantic` and `pyyaml`. The model client is `urllib`.
 
+**Slides:** the talk this repository accompanies is on [Google Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view). The sections of the talk map onto this README: the naive loop ([From the slide to the system](#from-the-slide-to-the-system)), the deployment playbook ([The FDE playbook in code](#the-fde-playbook-in-code)), reliability ([Keeping it reliable](#keeping-it-reliable)) and the closing checklist ([FDE readiness checklist](#fde-readiness-checklist)).
+
 ---
 
 ## Quickstart
 
 ```bash
-git clone https://github.com/indranildchandra/bounded-autonomous-agents.git
-cd bounded-autonomous-agents
+git clone https://github.com/indranildchandra/bounded-autonomous-refund-agent.git
+cd bounded-autonomous-refund-agent
 
 make setup        # .venv (uv if present, else venv + pip); copies .env.example to .env
 make ollama-up    # starts Ollama only if it is not already running; pulls + warms gemma4:e2b
@@ -57,7 +60,7 @@ Then `make demo` walks the whole demo with a pause between beats, and `make olla
 | macOS or Linux | Windows: use WSL2 |
 | Python 3.11 to 3.13 | `make setup` uses [uv](https://docs.astral.sh/uv/) with 3.12 when available |
 | [Ollama](https://ollama.com/download) | for the local path. `brew install ollama` on macOS |
-| ~7 GB free RAM | gemma4:e2b loaded (7.0 GB resident in rehearsal on Apple Silicon) |
+| ~8 GB free RAM | gemma4:e2b loaded (`ollama ps` showed up to 7.0 GB on Apple Silicon) |
 | or an Ollama Cloud key **with credits** | for the no-local-compute path; see [Configuration](#configuration) |
 
 ---
@@ -96,26 +99,11 @@ The opening slide's loop is [`src/refund_agent/naive.py`](src/refund_agent/naive
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    T([ticket]) --> KS{kill switch?}
-    KS -- on --> H[[person: human queue]]
-    KS -- off --> F
+<p align="center">
+  <img src="docs/refund-agent-decision-pipeline.png" alt="Refund agent decision pipeline: a ticket passes the kill switch, then a bounded state machine (fetch, gate, classify with the one model call, decide with policy as code, propose a refund for approval); contract violations and model failures go to a human queue; every decision and escalation is traced." width="100%">
+</p>
 
-    subgraph SM["state machine (bounded: step limit, token + cost budget)"]
-      F["FETCH<br/>get_order, get_customer<br/>scope + ownership checked<br/>output contract enforced"] --> G
-      G{"GATE<br/>deterministic<br/>refunded? delivered?<br/>30-day window? velocity?"} -- settled --> D1[(decision)]
-      G -- open --> C["CLASSIFY<br/>the one model call<br/>schema: reason, skus,<br/>condition, manipulation"]
-      C --> P{"DECIDE<br/>policy as code<br/>versioned rules"}
-      P -- deny / escalate / needs_info --> D1
-      P -- eligible --> W["PROPOSE<br/>propose_refund<br/>idempotency key<br/>approver by amount"]
-      W --> D1
-    end
-
-    F -. contract violation .-> H
-    C -. model down / breaker open / bad output .-> H
-    D1 --> TR[(trace: .traces/run/ticket.jsonl)]
-```
+<sub>Diagram source: [`docs/refund-agent-decision-pipeline.mmd`](docs/refund-agent-decision-pipeline.mmd). Re-render with `make diagram`.</sub>
 
 Every failure path (contract violation, model outage, open breaker, budget, step limit, invalid model output twice) ends in the same deterministic fallback: `escalate`, with the reason on the decision and the trace.
 
@@ -135,11 +123,14 @@ src/refund_agent/
   evals.py        golden-set runner, p50/p95 latency, p95 cost per task, report.json
   naive.py        the opening slide, runnable
   showcase.py     the nine guardrail scenarios
+docs/                     the decision-pipeline diagram (.mmd source and rendered .png)
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
 demo/contract-fix.patch   the fix shown on stage (main ships fixed; make demo-rewind un-applies it)
 scripts/ollama.sh         up / status / down / kill, polite about servers it did not start
-scripts/demo.sh           the paced demo
+scripts/demo.sh           the paced demo (make demo)
 tests/                    offline unit tests + the live golden-set gate
+DEMO_COMMANDS.txt         the quick demo run, commands only
+FULL_DEMO_COMMANDS.txt    setup, Ollama, demo, extras, teardown, emergency reset
 ```
 
 ---
@@ -260,6 +251,8 @@ The closing slide, answered for this repo:
 **Policy guardrails:** [Parlant](https://www.parlant.io/) · [Parlant policies](https://www.parlant.io/docs/customizing-behavior/policies/) · [Parlant on GitHub](https://github.com/emcie-co/parlant)
 
 **Related projects:** [hybrid-intent-router](https://github.com/indranildchandra/hybrid-intent-router) (route to the cheapest engine that can decide, with a decision record at every exit) · [cursor-session-tracer](https://github.com/indranildchandra/cursor-session-tracer) (traces for agentic coding sessions) · [self-healing-api-factory](https://github.com/indranildchandra/self-healing-api-factory) (contracts as the source of truth for agent fixes)
+
+**Talk:** [slides on Google Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
 **In this repo:** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) · [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) · [golden set](evals/golden_set.yaml) · [contract fix](demo/contract-fix.patch) · [CLAUDE.md](CLAUDE.md)
 

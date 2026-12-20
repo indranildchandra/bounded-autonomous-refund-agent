@@ -1,0 +1,38 @@
+%% Refund agent decision pipeline. Source for refund-agent-decision-pipeline.png.
+%% Re-render after editing: make diagram
+flowchart LR
+    T(["Support ticket<br/>customer, order, message"]) --> KS{{"Kill switch on?"}}
+    KS -- "no" --> F
+    KS -- "yes" --> H[["Human queue<br/>escalate with reason"]]
+
+    subgraph SM["Bounded state machine: step limit, token and cost budget"]
+        direction LR
+        F["FETCH<br/>get_order, get_customer<br/>scope + ownership checked<br/>output contract enforced"]
+        G{{"GATE: rules only<br/>refunded? delivered?<br/>30-day window? velocity?"}}
+        C["CLASSIFY<br/>the one model call<br/>reason, items, condition,<br/>manipulation attempt<br/>no amount, no decision"]
+        P{{"DECIDE<br/>policy as code<br/>versioned rules"}}
+        W["PROPOSE<br/>propose_refund<br/>idempotency key<br/>approver by amount"]
+        F --> G
+        G -- "open" --> C
+        C --> P
+        P -- "eligible" --> W
+    end
+
+    G -- "settled" --> D[("Decision<br/>outcome, reason code,<br/>amount, approver,<br/>policy version")]
+    P -- "deny / escalate /<br/>needs_info" --> D
+    W -- "pending approval" --> D
+    F -. "contract violation" .-> H
+    C -. "model down, breaker open,<br/>invalid output twice" .-> H
+    D --> TR[("Trace per run<br/>JSONL spans: tools,<br/>model, tokens, cost")]
+    H --> TR
+
+    classDef model fill:#fff4d6,stroke:#d4a017,color:#222
+    classDef rules fill:#e6f2ff,stroke:#3b82f6,color:#222
+    classDef write fill:#e8f7ee,stroke:#16a34a,color:#222
+    classDef human fill:#fde8e8,stroke:#dc2626,color:#222
+    classDef store fill:#f3f4f6,stroke:#6b7280,color:#222
+    class C model
+    class G,P,KS rules
+    class W write
+    class H human
+    class D,TR,F store

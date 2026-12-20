@@ -1,12 +1,12 @@
 .PHONY: help setup doctor ollama-up ollama-status ollama-down ollama-kill naive eval eval-v2 eval-v3 eval-repeat \
-        trace guardrails ask demo demo-rewind demo-fix demo-state reset test test-unit test-live lock clean
+        trace guardrails ask demo demo-rewind demo-fix demo-state reset test test-unit test-live lock clean diagram
 
 PY := .venv/bin/python
 CASE ?= GS-01
 N ?= 5
 
 help:
-	@echo "bounded-autonomous-agents: targets"
+	@echo "bounded-autonomous-refund-agent: targets"
 	@echo ""
 	@echo "  Setup"
 	@echo "    make setup          Python env (.venv via uv, else venv + pip)"
@@ -32,6 +32,9 @@ help:
 	@echo "    make ollama-down    Unload the model; stop Ollama only if this repo started it"
 	@echo "    make ollama-kill    Emergency: unload all models, stop every Ollama process"
 	@echo "    make reset          Contract fixed, kill switch off, traces cleared"
+	@echo ""
+	@echo "  Docs"
+	@echo "    make diagram        Re-render docs/refund-agent-decision-pipeline.png from the .mmd (needs Node + Chrome)"
 
 setup:
 	@if command -v uv >/dev/null 2>&1; then \
@@ -112,6 +115,13 @@ test-unit:
 
 test-live:
 	@$(PY) -m pytest -m live -v
+
+# Uses the official Mermaid CLI with the locally installed Chrome (no bundled browser download).
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+diagram:
+	@printf '{"executablePath": "%s", "args": ["--no-sandbox"]}' "$(CHROME)" > /tmp/mmdc-puppeteer.json
+	PUPPETEER_SKIP_DOWNLOAD=1 npx -y @mermaid-js/mermaid-cli@11 -i docs/refund-agent-decision-pipeline.mmd \
+		-o docs/refund-agent-decision-pipeline.png -b white -s 2 -w 1800 -p /tmp/mmdc-puppeteer.json
 
 lock:
 	uv pip compile pyproject.toml --extra dev -o requirements.lock
