@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+The first stable release: the version the talk refers to.
+
 ### Added
 
 - Optional Parlant conversation layer (`examples/parlant`): a refund desk whose one tool calls the bounded agent, and a demo (`examples/parlant/demo.py`, `make parlant`) with four checked live conversations on local Ollama. Parlant is installed as the `parlant` extra into its own environment.
@@ -43,5 +47,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Ollama lifecycle script that never stops a server it did not start.
 - CI: lint (ruff, mypy), offline tests on Python 3.11 to 3.13, demo integrity; on-demand live golden-set workflow.
 
-[Unreleased]: https://github.com/indranildchandra/bounded-autonomous-refund-agent/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/indranildchandra/bounded-autonomous-refund-agent/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/indranildchandra/bounded-autonomous-refund-agent/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/indranildchandra/bounded-autonomous-refund-agent/releases/tag/v0.1.0

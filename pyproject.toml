@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bounded-autonomous-refund-agent"
-version = "0.1.0"
+version = "1.0.0"
 description = "A refund-approval agent engineered like a distributed system: explicit state machine, contracts at the tool boundary, deterministic policy, golden-set gate, traces and guardrails. Runs on Ollama, local or cloud."
 readme = "README.md"
 requires-python = ">=3.11"
