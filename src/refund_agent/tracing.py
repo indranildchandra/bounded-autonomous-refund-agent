@@ -72,6 +72,11 @@ class Tracer:
             self.spans.append(span)
             self._write(span)
 
+    def record(self, name: str, **attrs: Any) -> None:
+        """A one-line trace record of something that already happened (a model reply, a decision)."""
+        with self.span("event", name, **attrs):
+            pass
+
     def current(self) -> Span:
         return self._stack[-1]
 

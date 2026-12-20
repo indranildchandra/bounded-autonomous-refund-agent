@@ -7,9 +7,14 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import wraps
+from typing import Any, TypeVar
 
 from .config import settings
+
+R = TypeVar("R")
 
 
 class GuardrailTripped(RuntimeError):
@@ -69,6 +74,51 @@ class Budget:
                 f"task spent {self.tokens} tokens / ${self.cost_usd:.4f}, "
                 f"over the cap of {self.max_tokens} tokens / ${self.max_cost_usd}"
             )
+
+
+def guarded(
+    *, max_steps: int, max_cost_usd: float, timeout_s: float, fallback: Callable[[Any, str], R],
+    max_tokens: int | None = None,
+) -> Callable[[Callable[..., R]], Callable[[Any], R]]:
+    """Run an agent entry point under hard limits, with a deterministic fallback.
+
+    The wrapped function receives a fresh `budget` (steps, tokens, cost). Kill switch, timeout,
+    a tripped guardrail or any unexpected error all end in `fallback(request, reason_code)`.
+    A timed-out run is abandoned, not killed (Python cannot stop a thread): it finishes in a daemon
+    thread and its result is discarded. That is safe here because writes are idempotent proposals.
+    """
+
+    def decorate(fn: Callable[..., R]) -> Callable[[Any], R]:
+        @wraps(fn)
+        def run(request: Any) -> R:
+            if kill_switch_engaged():
+                return fallback(request, "kill_switch_engaged")
+            budget = Budget(max_tokens or settings().max_tokens_per_task, max_cost_usd, max_steps)
+            outcome: dict[str, Any] = {}
+
+            def target() -> None:
+                try:
+                    outcome["value"] = fn(request, budget=budget)
+                except BaseException as e:  # handed to the caller's thread below
+                    outcome["error"] = e
+
+            worker = threading.Thread(target=target, name=f"guarded-{fn.__name__}", daemon=True)
+            worker.start()
+            worker.join(timeout_s)
+            if worker.is_alive():
+                return fallback(request, "timeout")
+            error = outcome.get("error")
+            if isinstance(error, GuardrailTripped):
+                return fallback(request, error.reason_code)
+            if isinstance(error, Exception):  # any failure goes to a person, never to the customer
+                return fallback(request, "unexpected_error")
+            if error is not None:
+                raise error
+            return outcome["value"]
+
+        return run
+
+    return decorate
 
 
 class CircuitBreaker:

@@ -44,7 +44,8 @@ def _think(raw: str) -> bool | str | None:
 
 @dataclass(frozen=True)
 class Settings:
-    # Model gateway. Pinned tag (and, locally, digest): a silent model upgrade is a deploy nobody approved.
+    # Model gateway. The pinned tag and digest come from gateway.yaml (LLM_MODEL / LLM_MODEL_DIGEST override
+    # for a one-off run): a silent model upgrade is a deploy nobody approved.
     # Default: local Ollama with gemma4:e2b. Ollama Cloud: LLM_BASE_URL=https://ollama.com + OLLAMA_API_KEY.
     base_url: str
     api_key: str | None
@@ -63,6 +64,10 @@ class Settings:
     breaker_threshold: int
     breaker_cooldown_s: float
     kill_switch: bool
+    # Staged rollout (rollout.py)
+    rollout_stage: str
+    rollout_slice_reasons: frozenset[str]
+    rollout_slice_max_rupees: str
     # The customer's systems (simulated)
     store_api_version: int
     store_latency_ms: int
@@ -72,11 +77,14 @@ class Settings:
 
 
 def settings() -> Settings:
+    from . import gateway  # model pins live in gateway.yaml; imported here to avoid a cycle
+
+    pin = gateway.step("refund-classifier")
     return Settings(
         base_url=os.getenv("LLM_BASE_URL", "http://localhost:11434").rstrip("/"),
         api_key=os.getenv("OLLAMA_API_KEY") or None,
-        model=os.getenv("LLM_MODEL", "gemma4:e2b"),
-        model_digest=os.getenv("LLM_MODEL_DIGEST", "7fbdbf8f5e45"),
+        model=os.getenv("LLM_MODEL") or pin.model,
+        model_digest=os.getenv("LLM_MODEL_DIGEST") or pin.digest,
         think=_think(os.getenv("LLM_THINK", "false")),
         timeout_s=float(os.getenv("LLM_TIMEOUT_S", "60")),
         max_retries=int(os.getenv("LLM_MAX_RETRIES", "2")),
@@ -88,6 +96,9 @@ def settings() -> Settings:
         breaker_threshold=int(os.getenv("AGENT_BREAKER_THRESHOLD", "3")),
         breaker_cooldown_s=float(os.getenv("AGENT_BREAKER_COOLDOWN_S", "30")),
         kill_switch=_flag("AGENT_KILL_SWITCH") or (ROOT / ".killswitch").exists(),
+        rollout_stage=os.getenv("ROLLOUT_STAGE", "approve"),
+        rollout_slice_reasons=frozenset(r.strip() for r in os.getenv("ROLLOUT_SLICE_REASONS", "damaged").split(",")),
+        rollout_slice_max_rupees=os.getenv("ROLLOUT_SLICE_MAX_RUPEES", "1000"),
         store_api_version=int(os.getenv("STORE_API_VERSION", "1")),
         store_latency_ms=int(os.getenv("STORE_LATENCY_MS", "0")),
         today=date.fromisoformat(os.getenv("STORE_TODAY", "2026-12-15")),

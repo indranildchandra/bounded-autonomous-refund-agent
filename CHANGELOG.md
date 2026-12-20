@@ -6,9 +6,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Optional Parlant conversation layer (`examples/parlant`): a refund desk whose one tool calls the bounded agent, and a showcase (`make parlant`) with four checked live conversations on local Ollama. Parlant is an optional extra installed into its own environment; the core agent does not import it.
+- Optional Parlant conversation layer (`examples/parlant`): a refund desk whose one tool calls the bounded agent, and a demo (`examples/parlant/demo.py`, `make parlant`) with four checked live conversations on local Ollama. Parlant is installed as the `parlant` extra into its own environment.
 - `docs/parlant.md`: what Parlant is for, its use cases, and where it does and does not fit this repository.
 - A customer reply for orders that belong to another account.
+- Parlant tests (`tests/test_parlant.py`, `make test-parlant`) against the installed Parlant package, run in a dedicated CI job on every push.
+- `requirements.txt` and `requirements-parlant.txt`, exported from `uv.lock` for installs without uv; `.python-version` (3.12). CI installs from them and fails if they drift from the lock.
+- Code for every slide snippet, listed in the README's "Slides and code" table: `examples/context_window.py`, `wrapped_model_call.py`, `autonomy_ladder.py`, `examples/patterns/` (router, orchestrator, evaluator, delegation), `read_layer.py`, `token_exchange.py`, `rollout_stages.py`, `override_rate.py` with `sql/`, `limits_and_kill_switch.py`. Each runs with the local model, or with `--offline` (a deterministic stand-in, `examples/_offline.py`), which CI uses on every push; `tests/test_slides.py` covers them and the new modules below.
+- `gateway.yaml` and `prompts/classify/v1.txt`: the classifier's model and prompt are pinned in config; every run records the prompt version. `make promote` rewrites a pin only when the golden set passes.
+- `src/refund_agent/rollout.py` (shadow, suggest, approve, act alone; default approve, unchanged behaviour) and `flags.py` (`refund_agent.kill_writes`).
+- `guardrails.guarded` and `agent.run_refund_agent`: limits, timeout and a human-queue fallback around one ticket.
+- Parlant refund desk: a condition-and-action observation for refunds above the order total, and an explicit instruction to call the decision tool when the message already has the order and the problem.
+
+### Changed
+
+- CI tests Python 3.11 to 3.14.
+- Packaging metadata uses an SPDX license expression (no build warnings).
 
 ## [0.1.0] - 2026-12-20
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,19 +8,20 @@ version = "0.1.0"
 description = "A refund-approval agent engineered like a distributed system: explicit state machine, contracts at the tool boundary, deterministic policy, golden-set gate, traces and guardrails. Runs on Ollama, local or cloud."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Indranil Chandra" }]
 keywords = ["agents", "llm", "ollama", "evals", "guardrails", "golden-set", "tracing", "pydantic", "forward-deployed-engineering"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: MacOS",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
@@ -57,6 +58,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# contracts.py is rewound to its lenient "as shipped" form during the demo (make demo-rewind);
+# its imports must stay put in both forms, so auto-fixes never remove them.
+per-file-ignores = { "src/refund_agent/contracts.py" = ["F401"] }
 ignore = ["RUF001", "RUF002", "RUF003"]  # Rs and rupee text in strings and comments are intentional
 
 [tool.mypy]
@@ -72,5 +76,6 @@ plugins = ["pydantic.mypy"]
 testpaths = ["tests"]
 markers = [
     "live: calls a real model through Ollama (skipped when none is reachable)",
+    "parlant: needs the parlant extra installed (skipped elsewhere)",
 ]
 addopts = "-ra"

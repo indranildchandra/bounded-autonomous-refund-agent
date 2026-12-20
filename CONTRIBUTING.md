@@ -16,10 +16,11 @@ make doctor
 make lint           # ruff + mypy, both must be clean
 make test-unit      # offline tests: no model, no network
 make test-live      # the golden set against a real model (needs make ollama-up)
+make test-parlant   # if you touched examples/parlant (needs make parlant-setup)
 make demo-state     # must print: contract: FIXED
 ```
 
-CI runs lint, the offline suite on Python 3.11 to 3.13, and a demo-integrity job that rewinds the contract and checks that exactly one golden case fails.
+CI runs on every push: lint (ruff, mypy, shellcheck, and a check that the requirements files match `uv.lock`), the offline suite on Python 3.11 to 3.14 including every example with `--offline`, the Parlant tests against the pinned Parlant package, and a demo-integrity job that rewinds the contract and checks that exactly one golden case fails.
 
 ## Ground rules
 
@@ -27,9 +28,13 @@ CI runs lint, the offline suite on Python 3.11 to 3.13, and a demo-integrity job
 - **Every tool goes through the `tools.tool` decorator.** Writes return proposals; the agent's principal never gets `refunds:execute`.
 - **Every failure path escalates to a person** with a reason code. Never guess.
 - **Policy changes bump `POLICY_VERSION`** and come with golden-set evidence.
-- **No agent framework and no LLM SDK.** `llm.chat` stays standard library only.
+- **Keep the model client lean.** `llm.chat` is the agent's only model interface and stays standard library only. Conversation features belong in the Parlant layer (`examples/parlant`).
 - **The demo patch must keep applying.** If you change `src/refund_agent/contracts.py`, regenerate `demo/contract-fix.patch` so `git apply -R --check demo/contract-fix.patch` still passes.
 - Style: no emojis, no em-dashes in docs or comments. Money is `Decimal` rupees inside the agent.
+
+## Changing dependencies
+
+Edit the ranges in `pyproject.toml`, then run `make lock`. It updates `uv.lock` and re-exports `requirements.txt` and `requirements-parlant.txt`; commit all three. CI fails if the requirements files do not match the lock.
 
 ## Proposing a golden-set case
 
@@ -37,4 +42,4 @@ Golden cases come from the people who own the workflow. Open a **Golden case** i
 
 ## Changing the model
 
-Change `LLM_MODEL` and `LLM_MODEL_DIGEST` in `.env`, then run `make eval-repeat N=5`. A model change is a deploy: it ships only when the golden set is green on every repeat.
+Run `make promote MODEL=<tag>` (or `PROMPT=prompts/classify@vN` for a new prompt version). It runs the golden set N times (default 5) against the candidate and rewrites `gateway.yaml` only if every run is 12/12; commit the changed pin. A model change is a deploy: it ships only when the golden set is green on every repeat. For a one-off experiment, `LLM_MODEL` and `LLM_MODEL_DIGEST` in `.env` override the pin without changing it.

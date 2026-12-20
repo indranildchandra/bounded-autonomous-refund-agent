@@ -35,9 +35,25 @@ make eval-v3                 # run the 12 cases when the order API adds a field 
 make ask                     # run one sample refund ticket and print the agent's decision as JSON
 make eval-repeat N=5         # run the 12 cases 5 times in a row to check the results are stable
 
+# ---- Slide examples (add --offline to any of these to run without a model, same output every time)
+.venv/bin/python examples/context_window.py                # slide 4: full transcript vs bounded context, tokens per call over 20 turns
+.venv/bin/python examples/wrapped_model_call.py            # slide 10: the model call with breaker, timeout, budget, trace and output contract
+.venv/bin/python examples/autonomy_ladder.py               # slide 12: one ticket up the five rungs of the autonomy ladder, with cost per rung
+.venv/bin/python examples/patterns/router.py               # slide 13: a small model picks the lane; unknown requests go to a person
+.venv/bin/python examples/patterns/orchestrator.py         # slide 13: 12 tickets one at a time vs fanned out; same tokens, less waiting
+.venv/bin/python examples/patterns/evaluator.py            # slide 13: draft, judge, revise (capped at 2), else the policy's reply
+.venv/bin/python examples/patterns/delegation.py           # slide 13: ask the billing agent through a versioned contract; v1 is rejected
+.venv/bin/python examples/read_layer.py                    # slide 18: named, cached, row-limited queries instead of raw SQL
+.venv/bin/python examples/token_exchange.py                # slide 19: token exchange on behalf of the rep, then an audit record per call
+.venv/bin/python examples/rollout_stages.py                # slide 21: the same proposals routed at each rollout stage
+.venv/bin/python examples/override_rate.py                 # slide 29: suggest-stage proposals, rep edits, and the override-rate SQL
+.venv/bin/python examples/limits_and_kill_switch.py        # slide 31: timeout, kill switch and kill-writes flag, all ending with a person
+make promote MODEL=gemma4:e4b                              # slide 30: try a new model; gateway.yaml changes only if the golden set passes
+
 # ---- Parlant conversation layer (optional) --------------------------------------------------
 make parlant-setup           # once: install Parlant into its own environment and download the embedding model it needs
 make parlant                 # show where Parlant fits and where it does not, with 4 live chat conversations and checks
+make test-parlant            # run the Parlant tests (no server or model needed); the same tests run in CI on every push
 make parlant-clean           # delete the Parlant environment and its cache
 
 # ---- Backup model ---------------------------------------------------------------------------

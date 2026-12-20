@@ -1,7 +1,7 @@
 """The whole model interface: one function over Ollama's /api/chat. Standard library only.
 
 Works against Ollama Cloud (https://ollama.com, needs OLLAMA_API_KEY) and a local Ollama
-(http://localhost:11434, no key) with the same code. No SDK, no framework: what goes over
+(http://localhost:11434, no key) with the same code. No SDK: what goes over
 the wire is visible in this file.
 """
 

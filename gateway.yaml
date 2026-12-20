@@ -1,0 +1,8 @@
+# Model and prompt pins for every model-backed step. Changing either is a deploy:
+# `make promote` rewrites a pin only when the golden set passes the promote_if gate.
+# Environment variables (LLM_MODEL, LLM_MODEL_DIGEST) still override for a one-off run.
+
+refund-classifier:
+  model:  ollama/gemma4:e2b@7fbdbf8f5e45      # a pinned snapshot (tag @ digest), never "latest"
+  prompt: prompts/classify@v1                 # versioned and reviewed like code
+  promote_if: golden_set.pass_rate == 1.0     # 12 of 12, or no upgrade

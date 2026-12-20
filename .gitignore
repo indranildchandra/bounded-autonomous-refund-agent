@@ -231,3 +231,6 @@ __marimo__/
 .killswitch
 .venv-parlant/
 .parlant/
+.flags
+# Speaker's working notes for the slide deck; not part of the published docs
+docs/slides.md

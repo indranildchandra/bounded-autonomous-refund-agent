@@ -1,0 +1,655 @@
+aiofile==3.14.0
+    # via py-key-value-aio
+aiofiles==25.1.0
+    # via parlant
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohttp==3.14.5
+    # via litellm
+aiopenapi3==0.8.1
+    # via parlant
+aiorwlock==1.6.0
+    # via parlant
+aiosignal==1.4.0
+    # via aiohttp
+aiosqlite==0.22.1
+    # via parlant
+annotated-doc==0.0.7
+    # via fastapi
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via
+    #   fastapi
+    #   httpx
+    #   httpx2
+    #   litellm
+    #   mcp
+    #   openai
+    #   py-key-value-aio
+    #   sse-starlette
+    #   starlette
+    #   watchfiles
+ast-serialize==0.13.1
+    # via mypy
+attrs==26.1.0
+    # via
+    #   aiohttp
+    #   cyclopts
+    #   jsonschema
+    #   jsonschema-path
+    #   referencing
+authlib==1.9.12
+    # via parlant
+backports-tarfile==1.2.0 ; python_full_version < '3.12'
+    # via jaraco-context
+beartype==0.23.1
+    # via
+    #   fastmcp-slim
+    #   py-key-value-aio
+boto3==1.45.5
+    # via
+    #   litellm
+    #   parlant
+botocore==1.45.5
+    # via
+    #   boto3
+    #   s3transfer
+cachetools==8.0.5
+    # via
+    #   parlant
+    #   py-key-value-aio
+caio==1.0.0
+    # via aiofile
+certifi==2026.11.20
+    # via
+    #   fastmcp-slim
+    #   httpcore
+    #   httpx
+    #   litellm
+    #   requests
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via cryptography
+chardet==7.7.0
+    # via prance
+charset-normalizer==3.5.3
+    # via requests
+click==8.5.1
+    # via
+    #   huggingface-hub
+    #   litellm
+    #   parlant
+    #   uvicorn
+colorama==0.4.6
+    # via
+    #   parlant
+    #   pytest
+    #   tqdm
+coloredlogs==15.0.1
+    # via parlant
+contextvars==2.4
+    # via parlant
+contourpy==1.3.3 ; python_full_version < '3.12'
+    # via matplotlib
+contourpy==1.4.0 ; python_full_version >= '3.12'
+    # via matplotlib
+croniter==8.0.0
+    # via parlant
+cryptography==51.0.1
+    # via
+    #   authlib
+    #   joserfc
+    #   pyjwt
+    #   secretstorage
+cycler==0.12.1
+    # via matplotlib
+cyclopts==5.8.1
+    # via fastmcp-slim
+deprecated==1.3.1 ; python_full_version < '3.12'
+    # via limits
+deprecated==3.0.1 ; python_full_version >= '3.12'
+    # via limits
+dnspython==2.9.2
+    # via email-validator
+docstring-parser==0.18.0
+    # via cyclopts
+email-validator==2.4.0
+    # via
+    #   aiopenapi3
+    #   fastmcp-slim
+exceptiongroup==1.3.2
+    # via fastmcp-slim
+fastapi==0.168.3
+    # via parlant
+fastmcp==4.2.10
+    # via parlant
+fastmcp-slim==4.2.10
+    # via fastmcp
+fastuuid==0.14.0 ; python_full_version < '3.15'
+    # via litellm
+filelock==4.7.0
+    # via
+    #   huggingface-hub
+    #   litellm
+fonttools==4.69.1
+    # via matplotlib
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+fsspec==2026.9.0
+    # via huggingface-hub
+googleapis-common-protos==1.76.0
+    # via
+    #   grpcio-status
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+griffelib==2.4.1
+    # via fastmcp-slim
+grpcio==1.86.1
+    # via
+    #   grpcio-status
+    #   opentelemetry-exporter-otlp-proto-grpc
+grpcio-status==1.86.1
+    # via parlant
+h11==0.16.0
+    # via
+    #   httpcore
+    #   httpcore2
+    #   uvicorn
+    #   wsproto
+h2==4.4.1
+    # via httpx
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+    # via huggingface-hub
+hpack==4.2.0
+    # via h2
+httpcore==1.0.9
+    # via httpx
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
+    # via httpx2
+httpx==0.29.0
+    # via
+    #   aiopenapi3
+    #   litellm
+    #   parlant
+httpx-sse==0.4.3
+    # via parlant
+httpx2==2.18.1
+    # via
+    #   fastmcp-slim
+    #   huggingface-hub
+    #   mcp
+    #   openai
+    #   parlant
+httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten'
+    # via httpx2
+huggingface-hub==2.8.0
+    # via
+    #   litellm
+    #   tokenizers
+humanfriendly==10.1
+    # via coloredlogs
+hyperframe==6.1.0
+    # via h2
+idna==3.22
+    # via
+    #   anyio
+    #   email-validator
+    #   httpx
+    #   httpx2
+    #   requests
+    #   yarl
+immutables==0.21
+    # via contextvars
+importlib-metadata==8.9.0
+    # via
+    #   keyring
+    #   litellm
+iniconfig==2.3.1
+    # via pytest
+jaraco-classes==3.4.0
+    # via keyring
+jaraco-context==6.1.2
+    # via keyring
+jaraco-functools==4.6.0
+    # via keyring
+jeepney==0.9.0 ; sys_platform == 'linux'
+    # via
+    #   keyring
+    #   secretstorage
+jinja2==3.1.6
+    # via
+    #   litellm
+    #   parlant
+jiter==0.21.0
+    # via openai
+jmespath==1.1.0
+    # via
+    #   aiopenapi3
+    #   boto3
+    #   botocore
+joserfc==1.8.0
+    # via
+    #   authlib
+    #   fastmcp-slim
+jsonfinder==0.4.2
+    # via parlant
+jsonref==1.1.0
+    # via fastmcp-slim
+jsonschema==4.26.0
+    # via
+    #   fastmcp-slim
+    #   litellm
+    #   mcp
+    #   openapi-schema-validator
+    #   openapi-spec-validator
+    #   parlant
+jsonschema-path==0.5.0
+    # via
+    #   fastmcp-slim
+    #   openapi-spec-validator
+jsonschema-specifications==2025.9.1
+    # via
+    #   jsonschema
+    #   openapi-schema-validator
+keyring==25.7.0
+    # via parlant
+kiwisolver==1.5.1
+    # via matplotlib
+lagom==2.7.7
+    # via parlant
+lazy-object-proxy==1.13.1
+    # via openapi-spec-validator
+librt==0.17.0 ; platform_python_implementation != 'PyPy'
+    # via mypy
+limits==5.8.0
+    # via parlant
+litellm==1.113.7
+    # via parlant
+markdown-it-py==4.4.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+matplotlib==3.11.2
+    # via networkx
+maxminddb==3.3.0
+    # via parlant
+mcp==2.4.0
+    # via
+    #   fastmcp-slim
+    #   parlant
+mcp-types==2.4.0
+    # via
+    #   fastmcp-slim
+    #   mcp
+mdurl==0.1.2
+    # via markdown-it-py
+more-itertools==11.2.1
+    # via
+    #   aiopenapi3
+    #   jaraco-classes
+    #   jaraco-functools
+    #   parlant
+multidict==7.3.0
+    # via
+    #   aiohttp
+    #   yarl
+mypy==2.5.0
+    # via bounded-autonomous-refund-agent
+mypy-extensions==1.2.0
+    # via
+    #   librt
+    #   mypy
+nano-vectordb==0.0.4.3
+    # via parlant
+nanoid==2.0.0
+    # via parlant
+networkx==3.6.1 ; python_full_version < '3.12'
+    # via parlant
+networkx==3.7 ; python_full_version >= '3.12'
+    # via parlant
+numpy==2.4.6 ; python_full_version < '3.12'
+    # via
+    #   contourpy
+    #   matplotlib
+    #   nano-vectordb
+    #   networkx
+    #   pandas
+    #   parlant
+    #   scipy
+numpy==2.5.5 ; python_full_version >= '3.12'
+    # via
+    #   contourpy
+    #   matplotlib
+    #   nano-vectordb
+    #   networkx
+    #   pandas
+    #   parlant
+    #   scipy
+openai==3.74.1
+    # via
+    #   litellm
+    #   parlant
+openapi-pydantic==0.6.0
+    # via fastmcp-slim
+openapi-schema-validator==0.9.0
+    # via openapi-spec-validator
+openapi-spec-validator==0.9.0
+    # via openapi3-parser
+openapi3-parser==1.1.21
+    # via parlant
+opentelemetry-api==1.46.2
+    # via
+    #   fastapi
+    #   fastmcp-slim
+    #   mcp
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+    #   opentelemetry-instrumentation
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   parlant
+opentelemetry-exporter-http-transport==0.67b2
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp==1.46.2
+    # via parlant
+opentelemetry-exporter-otlp-common==0.67b2
+    # via
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-common==1.46.2
+    # via
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-grpc==1.46.2
+    # via opentelemetry-exporter-otlp
+opentelemetry-exporter-otlp-proto-http==1.46.2
+    # via opentelemetry-exporter-otlp
+opentelemetry-instrumentation==0.67b2
+    # via parlant
+opentelemetry-proto==1.46.2
+    # via
+    #   opentelemetry-exporter-otlp-proto-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-sdk==1.46.2
+    # via
+    #   opentelemetry-exporter-otlp-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+    #   parlant
+opentelemetry-semantic-conventions==0.67b2
+    # via
+    #   opentelemetry-instrumentation
+    #   opentelemetry-sdk
+packaging==26.4
+    # via
+    #   fastmcp-slim
+    #   huggingface-hub
+    #   limits
+    #   litellm
+    #   matplotlib
+    #   opentelemetry-instrumentation
+    #   prance
+    #   pytest
+pandas==3.1.2
+    # via networkx
+parlant==4.0.9
+    # via bounded-autonomous-refund-agent
+pathable==0.6.0
+    # via jsonschema-path
+pathspec==1.1.1
+    # via mypy
+pillow==13.0.0
+    # via matplotlib
+platformdirs==4.16.0
+    # via
+    #   fastmcp-slim
+    #   parlant
+pluggy==1.7.0
+    # via pytest
+prance==26.7.19.0
+    # via openapi3-parser
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+protobuf==7.37.1
+    # via
+    #   googleapis-common-protos
+    #   grpcio-status
+    #   opentelemetry-proto
+py-key-value-aio==0.5.0
+    # via fastmcp-slim
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via cffi
+pydantic==2.14.4
+    # via
+    #   aiopenapi3
+    #   bounded-autonomous-refund-agent
+    #   fastapi
+    #   fastmcp-slim
+    #   litellm
+    #   mcp
+    #   mcp-types
+    #   openai
+    #   openapi-pydantic
+    #   openapi-schema-validator
+    #   openapi-spec-validator
+    #   pydantic-settings
+pydantic-core==2.50.5
+    # via pydantic
+pydantic-settings==2.16.4
+    # via
+    #   fastmcp-slim
+    #   litellm
+    #   openapi-schema-validator
+    #   openapi-spec-validator
+pygments==2.21.0
+    # via
+    #   pytest
+    #   rich
+    #   rich-rst
+pyjwt==2.15.1
+    # via mcp
+pyparsing==3.3.4
+    # via matplotlib
+pyperclip==1.11.0
+    # via fastmcp-slim
+pyreadline3==3.6.1 ; sys_platform == 'win32'
+    # via humanfriendly
+pytest==9.2.0
+    # via bounded-autonomous-refund-agent
+python-dateutil==4.0.0
+    # via
+    #   botocore
+    #   croniter
+    #   matplotlib
+    #   pandas
+    #   parlant
+python-dotenv==1.2.4
+    # via
+    #   fastmcp-slim
+    #   litellm
+    #   parlant
+    #   pydantic-settings
+python-multipart==0.0.37
+    # via
+    #   fastmcp-slim
+    #   mcp
+    #   parlant
+pywin32==312 ; sys_platform == 'win32'
+    # via mcp
+pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
+    # via keyring
+pyyaml==6.0.5
+    # via
+    #   aiopenapi3
+    #   bounded-autonomous-refund-agent
+    #   fastmcp-slim
+    #   huggingface-hub
+    #   jsonschema-path
+    #   litellm
+referencing==0.37.0
+    # via
+    #   jsonschema
+    #   jsonschema-path
+    #   jsonschema-specifications
+    #   openapi-schema-validator
+    #   types-jsonschema
+regex==2026.12.19
+    # via tiktoken
+requests==2.34.2
+    # via
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-http
+    #   parlant
+    #   prance
+    #   tiktoken
+rfc3339-validator==0.1.4
+    # via openapi-schema-validator
+rich==15.0.0
+    # via
+    #   cyclopts
+    #   fastmcp-slim
+    #   parlant
+    #   rich-rst
+rich-rst==2.2.0
+    # via cyclopts
+rpds-py==2026.9.1
+    # via
+    #   jsonschema
+    #   referencing
+ruamel-yaml==0.19.1
+    # via prance
+ruff==0.17.8
+    # via bounded-autonomous-refund-agent
+s3transfer==0.19.4
+    # via boto3
+scipy==1.17.1 ; python_full_version < '3.12'
+    # via networkx
+scipy==1.18.1 ; python_full_version >= '3.12'
+    # via networkx
+secretstorage==3.5.0 ; sys_platform == 'linux'
+    # via keyring
+semver==3.2.2
+    # via parlant
+six==1.17.0
+    # via rfc3339-validator
+sniffio==1.3.1
+    # via openai
+sse-starlette==4.0.1
+    # via mcp
+starlette==1.11.2
+    # via
+    #   fastapi
+    #   fastmcp-slim
+    #   mcp
+    #   parlant
+    #   sse-starlette
+structlog==26.1.0
+    # via parlant
+tabulate==0.10.0
+    # via parlant
+tiktoken==0.14.0
+    # via
+    #   litellm
+    #   parlant
+tokenizers==0.23.3
+    # via
+    #   litellm
+    #   parlant
+toml==0.10.2
+    # via parlant
+tqdm==4.70.2
+    # via huggingface-hub
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   httpcore2
+    #   httpx2
+types-aiofiles==25.1.0.20261220
+    # via parlant
+types-cachetools==7.0.0.20260713
+    # via parlant
+types-croniter==8.0.0.20261217
+    # via parlant
+types-jsonschema==4.26.0.20261220
+    # via parlant
+types-pyyaml==6.0.12.20261220
+    # via bounded-autonomous-refund-agent
+typing-extensions==4.16.0
+    # via
+    #   aiohttp
+    #   aiosignal
+    #   anyio
+    #   exceptiongroup
+    #   fastapi
+    #   fastmcp-slim
+    #   grpcio
+    #   httpx2
+    #   huggingface-hub
+    #   limits
+    #   litellm
+    #   mcp
+    #   mcp-types
+    #   mypy
+    #   openai
+    #   opentelemetry-api
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   py-key-value-aio
+    #   pydantic
+    #   pydantic-core
+    #   pydantic-settings
+    #   referencing
+    #   starlette
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   fastapi
+    #   mcp
+    #   pydantic
+    #   pydantic-settings
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+uncalled-for==0.7.0
+    # via fastmcp-slim
+urllib3==2.8.1
+    # via
+    #   botocore
+    #   requests
+uvicorn==0.58.0
+    # via
+    #   fastmcp-slim
+    #   mcp
+    #   parlant
+watchfiles==1.3.0
+    # via
+    #   fastmcp-slim
+    #   parlant
+websocket-client==1.9.2
+    # via parlant
+websockets==17.4
+    # via
+    #   fastmcp-slim
+    #   parlant
+wrapt==2.5.2
+    # via
+    #   deprecated
+    #   opentelemetry-instrumentation
+wsproto==1.3.2
+    # via parlant
+xxhash==4.1.0
+    # via parlant
+yarl==1.25.1
+    # via
+    #   aiohttp
+    #   aiopenapi3
+zipp==4.1.2
+    # via importlib-metadata

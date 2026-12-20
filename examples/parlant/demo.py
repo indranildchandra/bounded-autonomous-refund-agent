@@ -1,4 +1,4 @@
-"""Where Parlant fits in this repository, and where it does not. Run with `make parlant`.
+"""Parlant demo: where it fits in this repository, and where it does not. Run with `make parlant`.
 
 Part 1 prints the fit: which jobs Parlant does well here, and which stay in code.
 Part 2 starts the Parlant refund desk (examples/parlant/server.py) on local Ollama models,
@@ -198,9 +198,9 @@ def scenarios() -> list[bool]:
     turn = chat.say("Order ORD-5012: the app says delivered but the earbuds never came. I want my money back.")
     outcomes = [d["outcome"] + "/" + d["reason_code"] for d in turn["decisions"]]
     results.append(check(
-        "no refund is promised for a delivery dispute",
-        all(d["outcome"] != "propose_refund" for d in turn["decisions"]),
-        f"decisions: {outcomes or 'none (the desk asked a question)'}",
+        "a delivery dispute is escalated at once, with no refund promised",
+        "escalate/delivery_dispute" in outcomes and all(d["outcome"] != "propose_refund" for d in turn["decisions"]),
+        f"decisions: {outcomes or 'none (the desk asked a question instead of calling the tool)'}",
     ))
 
     print(rule("3. boundary: instructions injected in the chat"))

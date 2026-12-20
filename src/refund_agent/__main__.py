@@ -9,7 +9,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import agent, evals, llm, naive, showcase, traceview
+from . import agent, evals, gateway, llm, naive, promotion, showcase, traceview
 from .config import ROOT, settings
 from .contracts import Ticket
 from .ui import c, money, rule
@@ -29,6 +29,11 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     print(rule("doctor"))
     print(f"  gateway        {s.base_url}  ({where})")
     print(f"  model          {s.model}   think={s.think}")
+    pin = gateway.step("refund-classifier")
+    print(f"  gateway.yaml   model {pin.model_ref}, prompt {pin.prompt_ref} (sha {pin.prompt_sha()})")
+    if (s.model, s.model_digest) != (pin.model, pin.digest):
+        print(c(f"  override       LLM_MODEL / LLM_MODEL_DIGEST in .env or the environment replace the pin "
+                f"({s.model}@{s.model_digest or 'no digest'})", "yellow"))
     if where == "Ollama Cloud":
         print(f"  api key        {'set' if s.api_key else c('MISSING: set OLLAMA_API_KEY in .env', 'red')}")
     else:
@@ -42,9 +47,13 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         if not digest:
             print(c("  model          not pulled; run: make ollama-up", "red"))
             return 1
-        pinned = digest.startswith(s.model_digest)
-        print(f"  digest         {digest[:12]}  " + (c("matches the pinned digest", "green") if pinned else
-              c(f"DRIFT: expected {s.model_digest}. Run the golden set before trusting it.", "yellow")))
+        if not s.model_digest:
+            print(c(f"  digest         {digest[:12]}  no digest pinned, so drift cannot be detected", "yellow"))
+        elif digest.startswith(s.model_digest):
+            print(f"  digest         {digest[:12]}  " + c("matches the pinned digest", "green"))
+        else:
+            print(f"  digest         {digest[:12]}  " +
+                  c(f"DRIFT: expected {s.model_digest}. Run the golden set before trusting it.", "yellow"))
     print(f"  store api      v{s.store_api_version}   clock={s.today}")
     print(f"  guardrails     steps<={s.max_steps}  tokens<={s.max_tokens_per_task}  cost<=${s.max_cost_per_task_usd}"
           f"  breaker={s.breaker_threshold} fails  kill_switch={'ON' if s.kill_switch else 'off'}")
@@ -111,6 +120,21 @@ def cmd_trace(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_promote(a: argparse.Namespace) -> int:
+    print(rule("promote: the golden set decides"))
+    try:
+        outcome = promotion.promote(model=a.model, digest=a.digest, prompt_ref=a.prompt, repeat=a.repeat)
+    except (ValueError, gateway.GatewayError, OSError) as e:
+        print(c(f"  cannot promote: {e}", "red"))
+        return 2
+    rates = "  ".join(f"{r:.0%}" for r in outcome.pass_rates)
+    print(f"  candidate      {outcome.candidate}")
+    print(f"  pass rates     {rates}")
+    color = "green" if outcome.promoted else "red"
+    print(c(f"  {'PROMOTED' if outcome.promoted else 'NOT PROMOTED'}: {outcome.reason}", color, "bold"))
+    return 0 if outcome.promoted else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="refund-agent", description="A bounded refund-approval agent.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -133,11 +157,17 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("--case", default="GS-01")
     tr.add_argument("--full", action="store_true", help="include the prompt sent to the model")
 
+    pr = sub.add_parser("promote", help="change the pinned model or prompt only if the golden set passes")
+    pr.add_argument("--model", help="candidate model tag, e.g. gemma4:e4b")
+    pr.add_argument("--digest", help="digest prefix (looked up in the local Ollama when omitted)")
+    pr.add_argument("--prompt", help="candidate prompt ref, e.g. prompts/classify@v2")
+    pr.add_argument("--repeat", type=int, default=3)
+
     sub.add_parser("naive", help="run the opening-slide agent: unbounded loop, direct writes")
     sub.add_parser("guardrails", help="inject one fault per scenario and show where it is caught")
 
     a = p.parse_args(argv)
-    handlers = {"doctor": cmd_doctor, "ask": cmd_ask, "eval": cmd_eval, "trace": cmd_trace,
+    handlers = {"doctor": cmd_doctor, "ask": cmd_ask, "eval": cmd_eval, "trace": cmd_trace, "promote": cmd_promote,
                 "naive": lambda _: naive.main(), "guardrails": lambda _: showcase.main()}
     return handlers[a.cmd](a)
 

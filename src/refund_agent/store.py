@@ -85,6 +85,17 @@ class RefundLedger:
             self.proposals[key] = stored
             return stored, True
 
+    def execute_proposal(self, proposal_id: str, order_id: str, amount: float, by: str) -> tuple[dict[str, Any], bool]:
+        """Executes an approved proposal at most once. Returns (record, executed_now)."""
+        with self._lock:
+            done = next((r for r in self.executed if r.get("proposal_id") == proposal_id), None)
+            if done is not None:
+                return done, False
+            record = {"proposal_id": proposal_id, "order_id": order_id, "amount": amount, "by": by,
+                      "status": "refunded"}
+            self.executed.append(record)
+            return record, True
+
     def execute_refund(self, order_id: str, amount: float, by: str) -> dict[str, Any]:
         """Moves money. Only a human with refunds:execute should ever reach this."""
         record = {"order_id": order_id, "amount": amount, "by": by, "status": "refunded"}
