@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print a unified diff with colour, for showing a fix on stage before applying it.
+# Print a unified diff with colour, so a fix can be reviewed before it is applied.
 set -euo pipefail
 awk '
   /^(\+\+\+|---)/ { printf "\033[1m%s\033[0m\n", $0; next }

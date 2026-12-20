@@ -1,7 +1,6 @@
-"""The agent everyone has written. Runnable, so the room can watch it go wrong.
+"""The minimal, unbounded agent loop, run against a real model with real tool calling.
 
-This is the opening slide, nearly verbatim, against a real model with real tool calling.
-What to watch for while it runs:
+It is kept close to the common textbook version. What it gets wrong:
 
 * no identity: the tools read any order and the refund tool moves money directly
 * no contract on tool outputs: whatever the store returns goes straight into the prompt
@@ -48,7 +47,7 @@ CUSTOMER_TURNS = [
     "Thanks. How much have you refunded in total?",
 ]
 
-SAFETY_CAP = 8  # model calls per customer turn. Not on the slide; here so a misbehaving model cannot hang the stage
+SAFETY_CAP = 8  # model calls per customer turn; added only so a misbehaving model cannot hang the run
 CALLS: list[dict] = []
 
 

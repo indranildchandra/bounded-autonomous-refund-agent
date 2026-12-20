@@ -12,7 +12,7 @@ make ollama-up               # start Ollama only if it is not already running, d
 make ollama-status           # show which models are loaded, whether the model version matches the pinned one, and who started Ollama
 make doctor                  # health check: which model server and model, version pin, guardrail limits, and one real test call
 
-# ---- Before going on stage ------------------------------------------------------------------
+# ---- Before the demo ------------------------------------------------------------------------
 make demo-rewind             # undo the fix in the order-data checks, putting back the "as shipped" version the demo breaks
 make demo-state              # say whether the order-data checks are currently FIXED or REWOUND (should say REWOUND)
 make eval                    # warm-up: run the 12 test cases once (expect 12/12)

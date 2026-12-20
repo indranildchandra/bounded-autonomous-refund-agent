@@ -21,7 +21,7 @@ help:
 	@echo "    make trace          Render the latest eval's trace for CASE (default GS-01)"
 	@echo "    make demo-fix       Show and apply the contract fix"
 	@echo "    make guardrails     One injected fault per scenario, and where it is caught"
-	@echo "    make demo           All of the above, paced, with a pause between beats"
+	@echo "    make demo           All of the above, with a pause between steps"
 	@echo ""
 	@echo "  Verify"
 	@echo "    make test           Offline unit tests + live golden set (live skips with no model)"
@@ -67,7 +67,7 @@ naive:
 eval:
 	@STORE_API_VERSION=1 $(PY) -m refund_agent eval
 
-# Demo targets never fail the make: a red golden set is the point of the beat.
+# These targets exit 0 even when cases fail: the failure under API v2 is the expected result.
 eval-v2:
 	@STORE_API_VERSION=2 $(PY) -m refund_agent eval || true
 

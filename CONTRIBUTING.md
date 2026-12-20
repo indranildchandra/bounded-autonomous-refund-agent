@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest. This repository is the companion to a talk, so changes are judged by one question: does the code still show, plainly, how to bound an agent inside a customer's stack?
+This repository accompanies a talk. Changes should keep the code small and readable, and keep every safety property it demonstrates intact.
 
 ## Development setup
 

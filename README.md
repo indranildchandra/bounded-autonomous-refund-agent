@@ -2,9 +2,9 @@
 
 # bounded-autonomous-refund-agent
 
-**A refund-approval agent engineered like a distributed system: an explicit state machine, contracts on every tool boundary, policy as code, a golden set built with the workflow owner, traces per run, and guardrails that end in a person instead of a guess.**
+**A refund-approval agent built as a bounded system: an explicit state machine, validated tool outputs, policy as code, a golden test set written with the workflow owner, per-run traces, and guardrails that hand failures to a person.**
 
-*The runnable companion to a session on taking agents from prototype to production inside a customer's stack. Plain Python, no agent framework. Model calls go to Ollama: a local model on your laptop, or Ollama Cloud, through one ~100-line stdlib client.*
+*Code for a talk on taking agents from prototype to production inside a customer's stack. Plain Python with no agent framework. Model calls go to Ollama (local or Ollama Cloud) through a ~100-line standard-library client.*
 
 [![CI](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -14,7 +14,7 @@
 [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![Slides](https://img.shields.io/badge/slides-Google%20Slides-F4B400?logo=googleslides&logoColor=white)](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [The demo](#the-demo-in-five-minutes) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
+[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [Demo](#running-the-demo) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
 
 **[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
 
@@ -24,17 +24,17 @@
 
 ## Overview
 
-Every agent talk opens with the same twelve lines: a `while True` loop that sends the full history to a model, runs whatever tools it asks for, and stops when the model stops asking. It works in the demo. Inside a customer's stack it has no identity, no contract on what tools return, no step or cost limit, writes that run without approval, and nothing recorded. Its history grows every turn and is resent in full on every call.
+The usual minimal agent is a `while True` loop: send the full message history to a model, run whatever tools it requests, and stop when it stops requesting them. That loop has no identity, no validation of tool outputs, no step or cost limit, writes that execute without approval and no record of what happened. It also resends the whole, growing history on every call.
 
-This repository takes that loop and engineers it, one directive at a time, for a single running example: **a refund-approval agent for an online store's support team.** It is small enough to read in one sitting and complete enough to run the whole talk from a terminal:
+This repository rebuilds that loop as a bounded system for one example: **a refund-approval agent for an online store's support team.**
 
-- **The naive agent runs for real** (`make naive`): real tool calling against a real model. In rehearsal: 9 model calls for 6 customer messages, prompt tokens up 7.5x, and Rs 848 refunded with nobody approving.
-- **The bounded agent** is an explicit state machine (fetch, gate, classify, decide, propose). The model is called once, on the only step that needs judgment, and its output schema has no amount and no decision field.
-- **A golden set of 12 cases** written with the support ops lead: one happy path and eleven edge cases. It gates CI with pytest.
-- **The customer ships a change** (`make eval-v2`): the order API now returns paise instead of rupees. One case goes red: the agent proposes Rs 49,900 for a Rs 499 mug. The trace shows the model did its job; the tool input was wrong. The fix goes in the tool contract, not the prompt.
-- **Nine guardrails, each demonstrated** (`make guardrails`): contract fail-closed, least privilege, idempotent writes, prompt injection, model-output contract, budget cap, step limit, circuit breaker, kill switch.
+- `make naive` runs the unbounded loop against a real model with real tool calling. Measured: 9 model calls for 6 customer messages, prompt size growing from 160 to 1,198 tokens, and Rs 848 refunded with no approval step.
+- The bounded agent is a state machine: fetch, gate, classify, decide, propose. The model is called once, to classify the customer's message, and its output schema has no amount or decision field.
+- A golden set of 12 cases, written with the support operations lead (1 standard case, 11 edge cases), runs as a pytest gate.
+- `make eval-v2` simulates an upstream change: the order API switches from rupees to paise. One case fails, with a proposed refund of Rs 49,900 for a Rs 499 item. The trace shows the classification was correct and the tool data was wrong, and the fix goes in the tool's output contract.
+- `make guardrails` injects one fault for each of nine guardrails: contract validation, least privilege, idempotent writes, prompt injection, model-output validation, budget cap, step limit, circuit breaker and kill switch.
 
-Runtime dependencies: `pydantic` and `pyyaml`. The model client is `urllib`.
+Runtime dependencies: `pydantic` and `pyyaml`. The model client uses only `urllib`.
 
 **Slides:** the talk this repository accompanies is on [Google Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view). The sections of the talk map onto this README: the naive loop ([From the slide to the system](#from-the-slide-to-the-system)), the deployment playbook ([The FDE playbook in code](#the-fde-playbook-in-code)), reliability ([Keeping it reliable](#keeping-it-reliable)) and the closing checklist ([FDE readiness checklist](#fde-readiness-checklist)).
 
@@ -52,7 +52,7 @@ make doctor       # gateway, model, pinned digest, guardrails, one live call
 make eval         # the golden set: expect 12/12 in under 10 seconds on an M-series laptop
 ```
 
-Then `make demo` walks the whole demo with a pause between beats, and `make ollama-down` cleans up afterwards (it stops Ollama only if this repo started it).
+`make demo` runs the full demo with a pause between steps. `make ollama-down` unloads the model afterwards and stops Ollama only if this repo started it.
 
 ### Prerequisites
 
@@ -66,31 +66,31 @@ Then `make demo` walks the whole demo with a pause between beats, and `make olla
 
 ---
 
-## The demo in five minutes
+## Running the demo
 
-| Beat | Command | What the room sees |
+| Step | Command | Result |
 |---|---|---|
-| 0 | `make ollama-up && make doctor && make demo-rewind` | model warm, digest pinned, contract rewound to the version that shipped |
-| 1 | `make naive` | the opening slide, running: prompt tokens 160 -> 1,198; Rs 848 refunded, approved by nobody |
-| 2 | `make eval` | **12/12**; the model was called on 7 of 12 cases |
-| 3 | `make eval-v2` | the customer's order API now sends paise: **11/12**, GS-01 proposes **Rs 49,900.00** to a team lead |
-| 4 | `make trace` | tool span: `unit_price=49900`, `money_unit=minor`; model said `damaged, [MUG-01]`: right answer, wrong input |
-| 5 | `make demo-fix` | the short contract diff: explicit money units, unknown fields refused |
-| 6 | `make eval-v2` | **12/12** against the changed API |
-| 7 | `make guardrails` | nine injected faults, nine deterministic fallbacks |
+| 1 | `make ollama-up && make doctor && make demo-rewind` | model loaded and checked; contract set back to the lenient version |
+| 2 | `make naive` | the unbounded loop: prompt tokens 160 -> 1,198; Rs 848 refunded with no approval |
+| 3 | `make eval` | 12/12 passed; the model was called on 7 of 12 cases |
+| 4 | `make eval-v2` | order API now returns paise: 11/12, GS-01 proposes Rs 49,900.00 to a team lead |
+| 5 | `make trace` | trace of GS-01: `unit_price=49900`, `money_unit=minor` in the tool span; correct classification in the model span |
+| 6 | `make demo-fix` | prints and applies the contract fix: explicit money unit, unknown fields rejected |
+| 7 | `make eval-v2` | 12/12 passed against the paise API |
+| 8 | `make guardrails` | nine fault-injection scenarios and their outcomes |
 
-Total runtime about 35 seconds of compute on gemma4:e2b; the rest is you talking. Command lists: [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) and [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt).
+All model calls together take about 35 seconds on gemma4:e2b. `make demo` runs the same steps with a pause between each. Command lists: [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) and [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt).
 
-**Beat 3: the customer ships a change, and one golden case goes red.** Real output, captured on gemma4:e2b:
+**Golden set after the order API change** (`make eval-v2`, step 4). Captured on gemma4:e2b:
 
 <p align="center"><img src="docs/demo-eval-v2.png" alt="make eval-v2 output: GS-01 fails with a proposed refund of Rs 49,900.00 instead of Rs 499.00 and a team-lead approver instead of a support agent; the other 11 cases pass." width="100%"></p>
 
-**Beat 4: the trace shows where.** The order API sent `unit_price=49900` with `money_unit=minor`; the lenient contract read it as rupees. The model's classification (`damaged`, `["MUG-01"]`) was correct, and it never saw a price.
+**Trace of the failing case** (`make trace`, step 5). The order API sent `unit_price=49900` with `money_unit=minor`, and the lenient contract read it as rupees. The model's classification (`damaged`, `["MUG-01"]`) was correct; the model never receives prices.
 
 <p align="center"><img src="docs/demo-trace.png" alt="make trace CASE=GS-01 output: the get_order tool span shows raw unit prices in paise and parsed prices 100 times too large; the model span shows the correct classification; the policy span proposes Rs 49,900.00." width="100%"></p>
 
 <details>
-<summary><b>Beat 7: nine guardrails, one injected fault each</b> (click to expand)</summary>
+<summary><b>Guardrail scenarios</b> (<code>make guardrails</code>, step 8)</summary>
 <br>
 <p align="center"><img src="docs/demo-guardrails.png" alt="make guardrails output: nine scenarios (contract fails closed, least privilege, idempotent writes, prompt injection, model output contract, budget cap, step limit, circuit breaker, kill switch), each ending in a deterministic outcome." width="100%"></p>
 </details>
@@ -99,9 +99,9 @@ Total runtime about 35 seconds of compute on gemma4:e2b; the rest is you talking
 
 ## From the slide to the system
 
-The opening slide's loop is [`src/refund_agent/naive.py`](src/refund_agent/naive.py), nearly verbatim. Each thing wrong with it has one home in the bounded agent:
+The unbounded loop is [`src/refund_agent/naive.py`](src/refund_agent/naive.py). Each of its problems is addressed in one place in the bounded agent:
 
-| On the slide | What goes wrong | Where it is fixed |
+| Problem | Effect | Where it is addressed |
 |---|---|---|
 | no identity | tools read any order; the agent is a service account with the keys | [`identity.py`](src/refund_agent/identity.py): a principal with three scopes, acting on behalf of a support queue; row-level ownership check in [`tools.get_order`](src/refund_agent/tools.py) |
 | no contract on tool outputs | whatever upstream returns goes into the prompt | [`contracts.py`](src/refund_agent/contracts.py): Pydantic models with `extra="forbid"`; money normalised once, at the boundary |
@@ -140,7 +140,7 @@ src/refund_agent/
   showcase.py     the nine guardrail scenarios
 docs/                     decision-pipeline diagram (.mmd source + .png) and the demo screenshots
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
-demo/contract-fix.patch   the fix shown on stage (main ships fixed; make demo-rewind un-applies it)
+demo/contract-fix.patch   the contract fix (applied on main; make demo-rewind removes it)
 scripts/ollama.sh         up / status / down / kill, polite about servers it did not start
 scripts/demo.sh           the paced demo (make demo)
 tests/                    offline unit tests + the live golden-set gate
@@ -152,7 +152,7 @@ FULL_DEMO_COMMANDS.txt    setup, Ollama, demo, extras, teardown, emergency reset
 
 ## The FDE playbook in code
 
-**Directive 1: shrink the autonomy.** The loop is replaced by `FETCH -> GATE -> CLASSIFY -> DECIDE -> PROPOSE`. The model runs only in `CLASSIFY`, to read free text. Five of the twelve golden cases are settled by the gate before a token is spent, and those never need a model eval again. `tests/test_agent_offline.py::test_deterministic_cases_never_call_the_model` holds that line.
+**Directive 1: shrink the autonomy.** The loop is replaced by `FETCH -> GATE -> CLASSIFY -> DECIDE -> PROPOSE`. The model runs only in `CLASSIFY`, to read free text. Five of the twelve golden cases are settled by the gate before a token is spent, and those never need a model eval again. `tests/test_agent_offline.py::test_deterministic_cases_never_call_the_model` checks this.
 
 **Directive 2: contract on the tool boundary.** One decorator in [`tools.py`](src/refund_agent/tools.py) wraps every tool: scope check, raw payload on the trace, Pydantic validation of the output, and for writes an idempotency key derived from the order, items, amount and reason. A write returns a `RefundProposal` with `status: pending_approval`. The approver is picked by amount (support agent up to Rs 5,000, team lead above), and anything over Rs 50,000 escalates.
 
@@ -186,7 +186,7 @@ The fix ([`demo/contract-fix.patch`](demo/contract-fix.patch)) makes the unit ex
 
 **Drift.** The model is pinned by tag and, locally, by digest: `make doctor` compares the pulled model's digest with `LLM_MODEL_DIGEST` and flags a mismatch as drift to be cleared by the golden set. `POLICY_VERSION` is on every decision. Upstream schema changes trip the contract.
 
-**Policy guardrails and Parlant.** Policy here is a versioned rule table in plain Python: each rule reads like a guideline the ops lead signed ("when X, do Y"), and the model cannot override it because it never decides the outcome. For conversational agents that need the same discipline across many turns, [Parlant](https://www.parlant.io/) provides it as an engine: [policies](https://www.parlant.io/docs/customizing-behavior/policies/) written in natural language, attached tools, dependencies between rules and a log of which rule applied on each turn. The idea is the same; this repo keeps it framework-free so every line is on the slide.
+**Policy guardrails and Parlant.** Policy here is a versioned rule table in plain Python: each rule reads like a guideline the ops lead signed ("when X, do Y"), and the model cannot override it because it never decides the outcome. For conversational agents that need the same discipline across many turns, [Parlant](https://www.parlant.io/) provides it as an engine: [policies](https://www.parlant.io/docs/customizing-behavior/policies/) written in natural language, attached tools, dependencies between rules and a log of which rule applied on each turn. The approach is the same; this repository keeps policy in plain Python so every rule can be read in one file.
 
 ---
 
@@ -198,10 +198,10 @@ Measured on an Apple M4 Pro (24 GB), Ollama 0.40.4, temperature 0, seed 7, the f
 |---|---|---|---|
 | **`gemma4:e2b`** (default) | **12/12 on every run** (30+ consecutive runs) | **7 to 10 s** | smallest and fastest; reliable structured output and tool calling |
 | `gemma4:e4b` (backup) | 12/12 | 13 to 14 s | misread "I want my money back" until the prompt stated the ops lead's "don't guess" rule |
-| `gemma4:12b` | 12/12 | 36 to 62 s | accurate, too slow for a live demo |
-| `gpt-oss:120b` on Ollama Cloud | not yet measured | | configured in `.env.example`; the test account had no usage credits (HTTP 402) |
+| `gemma4:12b` | 12/12 | 36 to 62 s | accurate but slower |
+| `gpt-oss:120b` on Ollama Cloud | not yet measured | | configured in `.env.example`; requires an Ollama Cloud account with usage credits |
 
-Why so stable: the model's job is narrow (one classification against a JSON schema), and everything with consequences is deterministic. Switching models is two lines in `.env` (`LLM_MODEL`, `LLM_MODEL_DIGEST`) followed by `make eval-repeat N=5`.
+The results are stable because the model's task is narrow (one classification against a JSON schema) and every step with consequences is deterministic. Switching models is two lines in `.env` (`LLM_MODEL`, `LLM_MODEL_DIGEST`) followed by `make eval-repeat N=5`.
 
 ---
 
@@ -243,7 +243,7 @@ The offline agent tests replace the model with the golden set's own labels, so a
 
 ## FDE readiness checklist
 
-The closing slide, answered for this repo:
+The questions from the end of the talk, answered for this repository:
 
 | Question | Here |
 |---|---|
