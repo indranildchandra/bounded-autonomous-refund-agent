@@ -16,7 +16,7 @@
 
 [Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [Demo](#running-the-demo) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Slides and code](#slides-and-code) · [Parlant](#conversation-layer-with-parlant) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
 
-**[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
+**[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown · **No time to run it?** [See a recorded run](docs/demo-run.md).
 
 </div>
 
@@ -89,7 +89,7 @@ Every dependency is pinned, so a fresh clone installs the same versions that CI 
 | 7 | `make eval-v2` | 12/12 passed against the paise API |
 | 8 | `make guardrails` | nine fault-injection scenarios and their outcomes |
 
-All model calls together take about 35 seconds on gemma4:e2b. `make demo` runs the same steps with a pause between each. Command lists: [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) and [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt).
+All model calls together take about 35 seconds on gemma4:e2b. `make demo` runs the same steps with a pause between each. Command lists: [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) and [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt). The output of a full run is recorded in [docs/demo-run.md](docs/demo-run.md).
 
 **Golden set after the order API change** (`make eval-v2`, step 4). Captured on gemma4:e2b:
 
@@ -155,7 +155,7 @@ examples/                 one runnable file per slide snippet; examples/patterns
 examples/parlant/         Parlant conversation layer: server.py (refund desk) and demo.py (make parlant)
 gateway.yaml, prompts/    model and prompt pins; prompts/classify/v1.txt is the classifier prompt
 sql/                      refund_proposals schema and the override-rate query
-docs/                     parlant.md, the decision-pipeline diagram (.mmd source + .png) and the demo screenshots
+docs/                     demo-run.md (a recorded run), parlant.md, the decision-pipeline diagram (.mmd source + .png) and the demo screenshots
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
 uv.lock                   pinned dependencies (source of truth); requirements*.txt are exported from it
 demo/contract-fix.patch   the contract fix (applied on main; make demo-rewind removes it)
@@ -360,7 +360,7 @@ The questions from the end of the talk, answered for this repository:
 
 **Talk:** [slides on Google Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-**In this repo:** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) · [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) · [golden set](evals/golden_set.yaml) · [contract fix](demo/contract-fix.patch) · [diagram source](docs/refund-agent-decision-pipeline.mmd) · [CLAUDE.md](CLAUDE.md)
+**In this repo:** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) · [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) · [recorded run](docs/demo-run.md) · [golden set](evals/golden_set.yaml) · [contract fix](demo/contract-fix.patch) · [diagram source](docs/refund-agent-decision-pipeline.mmd) · [CLAUDE.md](CLAUDE.md)
 
 ---
 

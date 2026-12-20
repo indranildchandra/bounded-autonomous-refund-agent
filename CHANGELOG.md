@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - `guardrails.guarded` and `agent.run_refund_agent`: limits, timeout and a human-queue fallback around one ticket.
 - Parlant refund desk: an observation (condition and note) for refunds above the order total, and an explicit instruction to call the decision tool when the message already has the order and the problem.
 
+- `docs/demo-run.md`: the output of a full demo run, recorded, for readers who do not want to run it.
+
 ### Changed
 
 - CI tests Python 3.11 to 3.15, on actions/checkout, setup-python and upload-artifact v7 (Node 24).
