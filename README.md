@@ -7,13 +7,14 @@
 *The runnable companion to a session on taking agents from prototype to production inside a customer's stack. Plain Python, no agent framework. Model calls go to Ollama: a local model on your laptop, or Ollama Cloud, through one ~100-line stdlib client.*
 
 [![CI](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%20to%203.13-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Model](https://img.shields.io/badge/model-gemma4%3Ae2b%20via%20Ollama-lightgrey)
-![Framework](https://img.shields.io/badge/agent%20framework-none-lightgrey)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Ollama gemma4:e2b](https://img.shields.io/badge/Ollama-gemma4%3Ae2b-000000?logo=ollama&logoColor=white)](https://ollama.com/library/gemma4:e2b)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![Slides](https://img.shields.io/badge/slides-Google%20Slides-F4B400?logo=googleslides&logoColor=white)](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [The demo](#the-demo-in-five-minutes) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references)
+[Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view) · [Overview](#overview) · [Quickstart](#quickstart) · [The demo](#the-demo-in-five-minutes) · [Slide to system](#from-the-slide-to-the-system) · [Architecture](#architecture) · [Playbook in code](#the-fde-playbook-in-code) · [Reliability](#keeping-it-reliable) · [Model choice](#model-choice) · [Configuration](#configuration) · [Testing](#testing) · [Checklist](#fde-readiness-checklist) · [Links](#links-and-references) · [Contributing](#contributing)
 
 **[View the slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)** · **Presenting?** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) is the quick run; [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) adds setup, extras and teardown.
 
@@ -45,7 +46,7 @@ Runtime dependencies: `pydantic` and `pyyaml`. The model client is `urllib`.
 git clone https://github.com/indranildchandra/bounded-autonomous-refund-agent.git
 cd bounded-autonomous-refund-agent
 
-make setup        # .venv (uv if present, else venv + pip); copies .env.example to .env
+make setup        # .venv from uv.lock (uv if present, else venv + pip); copies .env.example to .env
 make ollama-up    # starts Ollama only if it is not already running; pulls + warms gemma4:e2b
 make doctor       # gateway, model, pinned digest, guardrails, one live call
 make eval         # the golden set: expect 12/12 in under 10 seconds on an M-series laptop
@@ -79,6 +80,20 @@ Then `make demo` walks the whole demo with a pause between beats, and `make olla
 | 7 | `make guardrails` | nine injected faults, nine deterministic fallbacks |
 
 Total runtime about 35 seconds of compute on gemma4:e2b; the rest is you talking. Command lists: [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) and [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt).
+
+**Beat 3: the customer ships a change, and one golden case goes red.** Real output, captured on gemma4:e2b:
+
+<p align="center"><img src="docs/demo-eval-v2.png" alt="make eval-v2 output: GS-01 fails with a proposed refund of Rs 49,900.00 instead of Rs 499.00 and a team-lead approver instead of a support agent; the other 11 cases pass." width="100%"></p>
+
+**Beat 4: the trace shows where.** The order API sent `unit_price=49900` with `money_unit=minor`; the lenient contract read it as rupees. The model's classification (`damaged`, `["MUG-01"]`) was correct, and it never saw a price.
+
+<p align="center"><img src="docs/demo-trace.png" alt="make trace CASE=GS-01 output: the get_order tool span shows raw unit prices in paise and parsed prices 100 times too large; the model span shows the correct classification; the policy span proposes Rs 49,900.00." width="100%"></p>
+
+<details>
+<summary><b>Beat 7: nine guardrails, one injected fault each</b> (click to expand)</summary>
+<br>
+<p align="center"><img src="docs/demo-guardrails.png" alt="make guardrails output: nine scenarios (contract fails closed, least privilege, idempotent writes, prompt injection, model output contract, budget cap, step limit, circuit breaker, kill switch), each ending in a deterministic outcome." width="100%"></p>
+</details>
 
 ---
 
@@ -123,7 +138,7 @@ src/refund_agent/
   evals.py        golden-set runner, p50/p95 latency, p95 cost per task, report.json
   naive.py        the opening slide, runnable
   showcase.py     the nine guardrail scenarios
-docs/                     the decision-pipeline diagram (.mmd source and rendered .png)
+docs/                     decision-pipeline diagram (.mmd source + .png) and the demo screenshots
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
 demo/contract-fix.patch   the fix shown on stage (main ships fixed; make demo-rewind un-applies it)
 scripts/ollama.sh         up / status / down / kill, polite about servers it did not start
@@ -215,13 +230,14 @@ Everything lives in `.env` (gitignored; `.env.example` documents each key).
 ## Testing
 
 ```bash
+make lint         # ruff + mypy (strict optional, pydantic plugin): both clean
 make test-unit    # 37 offline tests: no model, no network (contracts, policy, tools, guardrails, agent, client)
 make test-live    # the golden set against the configured model (skips if none is reachable)
 make test         # both: 49 tests
 make eval-repeat N=10   # flakiness check: the golden set ten times
 ```
 
-The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs the offline suite on Python 3.11 to 3.13, checks that `demo/contract-fix.patch` still applies, and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
+The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs ruff and mypy, the offline suite on Python 3.11 to 3.13, and a demo-integrity job that rewinds the contract, checks that exactly GS-01 fails, re-applies the fix and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
 
 ---
 
@@ -254,10 +270,14 @@ The closing slide, answered for this repo:
 
 **Talk:** [slides on Google Slides](https://docs.google.com/presentation/d/1XfMOuODeS3sUfB-5NTH5b9XaS44zp_08thJkOXy3pTM/view)
 
-**In this repo:** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) · [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) · [golden set](evals/golden_set.yaml) · [contract fix](demo/contract-fix.patch) · [CLAUDE.md](CLAUDE.md)
+**In this repo:** [DEMO_COMMANDS.txt](DEMO_COMMANDS.txt) · [FULL_DEMO_COMMANDS.txt](FULL_DEMO_COMMANDS.txt) · [golden set](evals/golden_set.yaml) · [contract fix](demo/contract-fix.patch) · [diagram source](docs/refund-agent-decision-pipeline.mmd) · [CLAUDE.md](CLAUDE.md)
 
 ---
 
+## Contributing
+
+Contributions are welcome, especially new golden cases from real workflows. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the ground rules (the model only classifies; every failure escalates) and how to propose a case. Security reports: [SECURITY.md](SECURITY.md). Release notes: [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Indranil Chandra.

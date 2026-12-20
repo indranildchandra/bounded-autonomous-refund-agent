@@ -4,8 +4,8 @@ This isolates the deterministic code: if these fail, the bug is not the model.
 """
 
 import pytest
-from fakes import DownModel, LabelModel, ScriptedModel
 
+from fakes import DownModel, LabelModel, ScriptedModel
 from refund_agent import agent, evals
 from refund_agent.guardrails import Budget, CircuitBreaker
 

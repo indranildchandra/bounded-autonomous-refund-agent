@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import os
 import sys
+from decimal import Decimal
 
-_COLOR = sys.stdout.isatty() and not os.getenv("NO_COLOR")
+# NO_COLOR and FORCE_COLOR follow the no-color.org and force-color.org conventions.
+_COLOR = bool(os.getenv("FORCE_COLOR")) or (sys.stdout.isatty() and not os.getenv("NO_COLOR"))
 _CODES = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36, "grey": 90, "bold": 1}
 
 
@@ -23,7 +25,7 @@ def rule(title: str = "") -> str:
     return c(f"-- {title} " + "-" * max(0, width - len(title) - 4), "grey")
 
 
-def money(value: object) -> str:
+def money(value: Decimal | float | int | str | None) -> str:
     if value is None or value == "":
         return "-"
-    return f"Rs {float(value):,.2f}"
+    return f"Rs {Decimal(str(value)):,.2f}"

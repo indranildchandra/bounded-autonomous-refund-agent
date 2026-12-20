@@ -11,9 +11,10 @@ again. Every failure path ends in the same place: a person gets the ticket, with
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Callable
+from enum import StrEnum
+from typing import TypeVar
 
 from pydantic import ValidationError
 
@@ -28,7 +29,7 @@ from .tracing import Tracer, new_run_id
 ChatFn = Callable[..., llm_module.Reply]
 
 
-class State(str, Enum):
+class State(StrEnum):
     FETCH = "fetch"
     GATE = "gate"
     CLASSIFY = "classify"
@@ -82,6 +83,16 @@ class Runtime:
     budget_factory: Callable[[], Budget] = Budget.from_settings
 
 
+T = TypeVar("T")
+
+
+def _require(value: T | None, what: str) -> T:
+    """States run in a fixed order, so a missing value here is a bug in the machine, not the data."""
+    if value is None:
+        raise RuntimeError(f"state machine invariant broken: {what} missing")
+    return value
+
+
 class _Settled(Exception):
     """Internal: a step reached a final decision early."""
 
@@ -107,7 +118,9 @@ def handle(ticket: Ticket, rt: Runtime | None = None) -> tuple[Decision, Tracer]
     with tracer.span("run", "handle_ticket", ticket=ticket.model_dump(), model=s.model,
                      store_api_version=s.store_api_version, policy_version=policy.POLICY_VERSION,
                      principal=rt.principal.agent_id) as root:
-        state, facts, verdict = State.FETCH, None, None
+        state = State.FETCH
+        facts: policy.Facts | None = None
+        verdict: policy.Verdict | None = None
         try:
             if kill_switch_engaged():
                 with tracer.span("guardrail", "kill_switch") as g:
@@ -126,33 +139,36 @@ def handle(ticket: Ticket, rt: Runtime | None = None) -> tuple[Decision, Tracer]
                         state = State.GATE
 
                     elif state is State.GATE:
-                        gated = policy.gate(facts)
+                        gated = policy.gate(_require(facts, "facts"))
                         if gated:
                             raise _Settled(gated.outcome, gated.reason_code, gated.rules_fired)
                         state = State.CLASSIFY
 
                     elif state is State.CLASSIFY:
-                        classification = _classify(ticket, facts, rt, tracer, budget)
-                        facts = policy.Facts(facts.order, facts.customer, facts.today, classification)
+                        known = _require(facts, "facts")
+                        classification = _classify(ticket, known, rt, tracer, budget)
+                        facts = policy.Facts(known.order, known.customer, known.today, classification)
                         state = State.DECIDE
 
                     elif state is State.DECIDE:
+                        known = _require(facts, "facts")
                         with tracer.span("policy", "decide", policy_version=policy.POLICY_VERSION) as p:
-                            verdict = policy.decide(facts)
+                            verdict = policy.decide(known)
                             p.set(outcome=verdict.outcome, reason_code=verdict.reason_code,
                                   rules_fired=verdict.rules_fired, amount=verdict.amount,
-                                  approver=verdict.approver, affected_skus=facts.affected_skus)
+                                  approver=verdict.approver, affected_skus=known.affected_skus)
                         if verdict.outcome != "propose_refund":
                             raise _Settled(verdict.outcome, verdict.reason_code, verdict.rules_fired)
                         state = State.PROPOSE
 
                     elif state is State.PROPOSE:
+                        known, chosen = _require(facts, "facts"), _require(verdict, "verdict")
                         proposal = tools.propose_refund(
-                            ctx, order_id=facts.order.order_id, skus=facts.affected_skus,
-                            amount=verdict.amount, reason=facts.classification.reason,
-                            approver=verdict.approver,
+                            ctx, order_id=known.order.order_id, skus=known.affected_skus,
+                            amount=_require(chosen.amount, "amount"), reason=known.judged.reason,
+                            approver=_require(chosen.approver, "approver"),
                         )
-                        result = decision("propose_refund", verdict.reason_code, verdict.rules_fired,
+                        result = decision("propose_refund", chosen.reason_code, chosen.rules_fired,
                                           amount=proposal.amount, approver=proposal.approver,
                                           proposal_id=proposal.proposal_id)
                         state = State.DONE
@@ -214,8 +230,10 @@ def _classify(ticket: Ticket, facts: policy.Facts, rt: Runtime, tracer: Tracer,
                 return parsed
             except (ValidationError, ValueError) as e:
                 span.fail(f"model output broke its contract: {str(e)[:200]}", status="contract_violation")
-                messages = messages + [
+                retry = f"That reply was invalid ({str(e)[:200]}). Reply again with valid JSON only."
+                messages = [
+                    *messages,
                     {"role": "assistant", "content": reply.content},
-                    {"role": "user", "content": f"That reply was invalid ({str(e)[:200]}). Reply again with valid JSON only."},
+                    {"role": "user", "content": retry},
                 ]
     raise llm_module.LLMError("model output failed its contract twice")

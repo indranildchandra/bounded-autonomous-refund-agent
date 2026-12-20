@@ -68,7 +68,9 @@ def run_case(case: dict[str, Any], rt: agent.Runtime) -> CaseResult:
                       tracer.totals(), str(tracer.path) if tracer.path else None)
 
 
-def run(only: set[str] | None = None, workers: int = 6, rt: agent.Runtime | None = None) -> tuple[str, list[CaseResult]]:
+def run(
+    only: set[str] | None = None, workers: int = 6, rt: agent.Runtime | None = None
+) -> tuple[str, list[CaseResult]]:
     rt = rt or agent.Runtime()
     cases = load_cases(only=only)
     with ThreadPoolExecutor(max_workers=workers) as pool:

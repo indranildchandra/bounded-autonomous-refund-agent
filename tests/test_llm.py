@@ -3,6 +3,7 @@
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import ClassVar
 
 import pytest
 
@@ -10,10 +11,10 @@ from refund_agent import llm
 
 
 class Stub(BaseHTTPRequestHandler):
-    responses: list = []
-    seen: list = []
+    responses: ClassVar[list] = []
+    seen: ClassVar[list] = []
 
-    def do_POST(self):  # noqa: N802
+    def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         Stub.seen.append({"path": self.path, "body": body, "auth": self.headers.get("Authorization")})
         code, payload = Stub.responses.pop(0)

@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in the agent, the demo or the tooling does not behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the relevant terminal output. For an agent decision, include the output of `make trace CASE=...`.
+      render: text
+  - type: input
+    id: model
+    attributes:
+      label: Model and gateway
+      description: The first lines of `make doctor` (gateway, model, digest).
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, Ollama version.

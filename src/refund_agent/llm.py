@@ -8,7 +8,6 @@ the wire is visible in this file.
 from __future__ import annotations
 
 import json
-import socket
 import time
 import urllib.error
 import urllib.request
@@ -83,7 +82,7 @@ def chat(
                 time.sleep(0.5 * 2 ** (attempt - 1))
                 continue
             raise LLMError(f"HTTP {e.code} from {s.base_url}: {detail}") from None
-        except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt <= s.max_retries:
                 time.sleep(0.5 * 2 ** (attempt - 1))
                 continue

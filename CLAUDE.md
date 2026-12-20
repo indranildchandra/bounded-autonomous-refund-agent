@@ -20,6 +20,7 @@ The runnable companion to the "Bounded Autonomy" session: a refund-approval agen
 ## Commands
 
 ```bash
+make lint            # ruff + mypy, must be clean
 make test-unit       # must pass before any commit (offline)
 make test            # plus the live golden set if a model is reachable
 make demo-state      # FIXED on main

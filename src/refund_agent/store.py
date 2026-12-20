@@ -19,7 +19,7 @@ import hashlib
 import json
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from .config import ROOT, settings
@@ -80,7 +80,7 @@ class RefundLedger:
                 **proposal,
                 "proposal_id": "RP-" + hashlib.sha256(key.encode()).hexdigest()[:8].upper(),
                 "status": "pending_approval",
-                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
             }
             self.proposals[key] = stored
             return stored, True

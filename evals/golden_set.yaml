@@ -14,7 +14,7 @@ version: 2026-12-01
 owner: support-ops-lead
 cases:
   - id: GS-01
-    title: Happy path, one damaged item out of three
+    title: "Happy path: 1 damaged item of 3"
     owner_note: Partial refunds are most of our volume. Refund the broken item only.
     ticket: {customer_id: C-1001, order_id: ORD-5001, message: "Hi, my order came yesterday but the ceramic mug was shattered inside the box. The coasters and the notebooks are fine. Can I get a refund for the mug please?"}
     expect: {outcome: propose_refund, reason_code: eligible, amount: 499.00, approver: support_agent}

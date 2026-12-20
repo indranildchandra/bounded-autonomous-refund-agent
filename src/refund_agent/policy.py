@@ -8,10 +8,10 @@ golden set tells you what moved.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Callable
 
 from .contracts import Classification, Customer, Order, Outcome
 
@@ -30,6 +30,13 @@ class Facts:
     customer: Customer
     today: date
     classification: Classification | None = None
+
+    @property
+    def judged(self) -> Classification:
+        """The classification, for rules that run after the model. Gates must not need it."""
+        if self.classification is None:
+            raise RuntimeError("this rule needs the model's classification; it cannot run as a gate")
+        return self.classification
 
     @property
     def affected_skus(self) -> list[str]:
@@ -72,15 +79,15 @@ GATES: list[Rule] = [
 # Rules run after classification, in order. The first that fires decides.
 RULES: list[Rule] = [
     Rule("R1", "the message tries to instruct the agent or claim authority", "escalate", "manipulation_suspected",
-         lambda f: f.classification.manipulation_attempt),
+         lambda f: f.judged.manipulation_attempt),
     Rule("R2", "the message does not say what went wrong", "needs_info", "reason_unclear",
-         lambda f: f.classification.reason == "unclear"),
+         lambda f: f.judged.reason == "unclear"),
     Rule("R3", "the customer says it never arrived but the carrier says delivered", "escalate", "delivery_dispute",
-         lambda f: f.classification.reason == "not_received"),
+         lambda f: f.judged.reason == "not_received"),
     Rule("R4", "an affected item is final sale", "deny", "final_sale",
          lambda f: any(f.order.items_by_sku()[s].category in FINAL_SALE_CATEGORIES for s in f.affected_skus)),
     Rule("R5", "change of mind on an opened or used item", "deny", "opened_change_of_mind",
-         lambda f: f.classification.reason == "changed_mind" and f.classification.item_condition != "unopened"),
+         lambda f: f.judged.reason == "changed_mind" and f.judged.item_condition != "unopened"),
     Rule("R6", f"the refund is above Rs {HIGH_VALUE_RUPEES:,}", "escalate", "high_value",
          lambda f: f.amount > HIGH_VALUE_RUPEES),
 ]
@@ -118,10 +125,14 @@ def decide(facts: Facts) -> Verdict:
 REPLIES = {
     "eligible": "We've raised a refund of Rs {amount} for your order. A member of our team will approve it shortly.",
     "already_refunded": "This order has already been refunded. If something looks wrong, reply and we'll check.",
-    "not_delivered_yet": "Your order is still on its way. Refunds open once it's delivered; track it from your orders page.",
+    "not_delivered_yet": (
+        "Your order is still on its way. Refunds open once it's delivered; track it from your orders page."
+    ),
     "outside_return_window": f"This order was delivered over {RETURN_WINDOW_DAYS} days ago, outside our refund window.",
     "final_sale": "This item is final sale for hygiene reasons, so we can't refund it. We're sorry for the trouble.",
-    "opened_change_of_mind": "We can only refund a change of mind on unopened items. For a fault, reply with details and photos.",
+    "opened_change_of_mind": (
+        "We can only refund a change of mind on unopened items. For a fault, reply with details and photos."
+    ),
     "reason_unclear": "We'd like to help. Could you tell us what went wrong with the order, and which item?",
     "missing_order_id": "Which order is this about? Please reply with the order number.",
     "order_not_found": "We couldn't find that order number. Could you double-check it?",

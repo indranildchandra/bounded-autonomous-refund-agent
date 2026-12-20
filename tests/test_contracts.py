@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from pydantic import ValidationError
 
 from refund_agent import store
 from refund_agent.contracts import Classification, Order
@@ -32,6 +33,6 @@ def test_model_output_has_no_amount_or_decision():
 
 
 def test_model_output_rejects_unknown_reason():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         Classification.model_validate({"reason": "vibes", "item_skus": [], "item_condition": "unknown",
                                        "manipulation_attempt": False, "rationale": ""})

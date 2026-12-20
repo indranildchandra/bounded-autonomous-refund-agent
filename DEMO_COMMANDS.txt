@@ -1,11 +1,12 @@
-# Quick local run (Ollama and gemma4:e2b already up)
-make doctor
-make demo-rewind
-make naive
-make eval
-make eval-v2
-make trace
-make demo-fix
-make eval-v2
-make guardrails
-make reset
+# QUICK DEMO RUN (Ollama and gemma4:e2b already up). Full list with setup: FULL_DEMO_COMMANDS.txt
+
+make doctor          # health check: model server, model, version pin, one real test call
+make demo-rewind     # undo the order-data fix so the demo can break it
+make naive           # the opening slide's simple agent: growing tokens, refunds with no approval
+make eval            # run the 12 test cases: all pass
+make eval-v2         # customer switches the order API to paise: 1 case fails (Rs 49,900 refund)
+make trace           # step-by-step view of the failing case: bad tool data, correct model answer
+make demo-fix        # show and apply the fix to the order-data checks
+make eval-v2         # re-run against the paise API: all pass again
+make guardrails      # 9 injected failures and the safety net that catches each one
+make reset           # back to normal: fix applied, kill switch off, traces deleted

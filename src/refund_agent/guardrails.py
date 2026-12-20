@@ -45,7 +45,7 @@ class Budget:
     steps: int = 0
 
     @classmethod
-    def from_settings(cls) -> "Budget":
+    def from_settings(cls) -> Budget:
         s = settings()
         return cls(s.max_tokens_per_task, s.max_cost_per_task_usd, s.max_steps)
 

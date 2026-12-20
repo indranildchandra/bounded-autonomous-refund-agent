@@ -1,0 +1,32 @@
+name: Golden case
+description: Propose a new golden-set case from a real workflow
+labels: [golden-set]
+body:
+  - type: textarea
+    id: ticket
+    attributes:
+      label: Ticket
+      description: The customer message, as written.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Order and customer facts
+      description: Items, categories, prices, delivery status and date, prior refunds.
+    validations:
+      required: true
+  - type: input
+    id: expect
+    attributes:
+      label: Expected decision
+      description: "outcome / reason code, and for refunds the amount and approver. Example: deny / final_sale"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why (owner note)
+      description: The workflow owner's reason, in their words. This becomes the owner_note.
+    validations:
+      required: true

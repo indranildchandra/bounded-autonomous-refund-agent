@@ -1,47 +1,49 @@
-# One-time setup
-git clone https://github.com/indranildchandra/bounded-autonomous-refund-agent.git
-cd bounded-autonomous-refund-agent
-brew install ollama
-make setup
+# FULL DEMO COMMANDS
+# Every command for the demo, in order, with what it does. Quick run only: DEMO_COMMANDS.txt
 
-# Load and serve the model (gemma4:e2b; skips anything already running)
-make ollama-up
-make ollama-status
-make doctor
+# ---- One-time setup -------------------------------------------------------------------------
+git clone https://github.com/indranildchandra/bounded-autonomous-refund-agent.git   # download the repo
+cd bounded-autonomous-refund-agent                                                    # go into it
+brew install ollama          # install Ollama (macOS); skip if 'ollama --version' already works
+make setup                   # create the Python env (.venv), install the package, copy .env.example to .env
 
-# Before going on stage
-make demo-rewind
-make demo-state
-make eval
-clear
+# ---- Load and serve the model (gemma4:e2b) --------------------------------------------------
+make ollama-up               # start Ollama only if it is not already running, download gemma4:e2b if missing, load it into memory
+make ollama-status           # show which models are loaded, whether the model version matches the pinned one, and who started Ollama
+make doctor                  # health check: which model server and model, version pin, guardrail limits, and one real test call
 
-# The demo
-make naive
-make eval
-make eval-v2
-make trace
-make demo-fix
-make eval-v2
-make guardrails
+# ---- Before going on stage ------------------------------------------------------------------
+make demo-rewind             # undo the fix in the order-data checks, putting back the "as shipped" version the demo breaks
+make demo-state              # say whether the order-data checks are currently FIXED or REWOUND (should say REWOUND)
+make eval                    # warm-up: run the 12 test cases once (expect 12/12)
+clear                        # clear the terminal
 
-# Or all of it, with Enter between steps
-make demo
+# ---- The demo -------------------------------------------------------------------------------
+make naive                   # the opening slide's simple agent: watch tokens grow each turn and refunds go out with no approval
+make eval                    # run the 12 test cases (golden set) against today's order API: all pass
+make eval-v2                 # same 12 cases after the customer switches the order API to paise: 1 fails (a Rs 499 refund becomes Rs 49,900)
+make trace                   # show step by step what the agent did on the failing case: tool data in, model answer, decision out
+make demo-fix                # show the fix to the order-data checks on screen, then apply it
+make eval-v2                 # re-run the 12 cases against the paise API: all pass again
+make guardrails              # 9 short scenarios, each injecting one failure and showing the safety net that catches it
 
-# Extras
-make trace CASE=GS-09
-make eval-v3
-make ask
-make eval-repeat N=5
+make demo                    # the whole demo above in one go, pausing for Enter between steps
 
-# Backup model
-ollama pull gemma4:e4b
-LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=c6eb396dbd59 make doctor eval
+# ---- Extras if time permits -----------------------------------------------------------------
+make trace CASE=GS-09        # show the step-by-step trace of the prompt-injection test case
+make eval-v3                 # run the 12 cases when the order API adds a field nobody expected: the agent hands those tickets to a person
+make ask                     # run one sample refund ticket and print the agent's decision as JSON
+make eval-repeat N=5         # run the 12 cases 5 times in a row to check the results are stable
 
-# Teardown
-make reset
-make ollama-down
+# ---- Backup model ---------------------------------------------------------------------------
+ollama pull gemma4:e4b                                                     # download the larger backup model
+LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=c6eb396dbd59 make doctor eval        # health check and run the 12 cases on the backup model
 
-# Emergency reset
-make ollama-kill
-make ollama-up
-make doctor
+# ---- Teardown -------------------------------------------------------------------------------
+make reset                   # put the repo back to normal: fix applied, kill switch off, saved traces deleted
+make ollama-down             # free the model's memory; stop Ollama only if make ollama-up started it
+
+# ---- Emergency reset (something is stuck) -----------------------------------------------------
+make ollama-kill             # force-stop everything Ollama: unload all models, quit the app, kill all Ollama processes
+make ollama-up               # start Ollama again cleanly and reload the model
+make doctor                  # confirm everything is healthy again

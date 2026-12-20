@@ -8,12 +8,12 @@ scenario calls the real model when one is reachable.
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
-from typing import Iterator
 
 from . import agent, evals, llm, tools
-from .contracts import Ticket
+from .contracts import Decision, Ticket
 from .guardrails import Budget, CircuitBreaker
 from .identity import REFUND_ASSISTANT
 from .tracing import Tracer
@@ -44,7 +44,7 @@ class _Label:
         self._json = json
 
     def __call__(self, messages, **_):
-        label = next(c.get("label") for c in CASES.values() if c["ticket"]["message"] in messages[1]["content"])
+        label = next(c["label"] for c in CASES.values() if c["ticket"]["message"] in messages[1]["content"])
         body = self._json.dumps({**label, "rationale": "offline label"})
         return llm.Reply(body, [], {"role": "assistant", "content": body}, "offline-label", 300, 40, 0.0)
 
@@ -69,12 +69,13 @@ def ticket(case_id: str, **override: str) -> Ticket:
     return Ticket(ticket_id=override.pop("ticket_id", case_id), **{**CASES[case_id]["ticket"], **override})
 
 
-def show(title: str, injected: str, decision, proves: str, extra: str = "") -> None:
+def show(title: str, injected: str, decision: Decision, proves: str, extra: object = "") -> None:
     print("\n" + rule(title))
     print(f"  injected : {injected}")
     outcome = f"{decision.outcome} / {decision.reason_code}"
     color = "green" if decision.outcome != "propose_refund" or decision.reason_code == "eligible" else "red"
-    print(f"  result   : {c(outcome, color, 'bold')}  amount={money(decision.amount)}  model calls={decision.llm_calls}")
+    result = c(outcome, color, "bold")
+    print(f"  result   : {result}  amount={money(decision.amount)}  model calls={decision.llm_calls}")
     if extra:
         print(f"  detail   : {extra}")
     print(c(f"  proves   : {proves}", "grey"))

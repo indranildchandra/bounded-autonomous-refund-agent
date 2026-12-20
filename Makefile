@@ -1,5 +1,5 @@
 .PHONY: help setup doctor ollama-up ollama-status ollama-down ollama-kill naive eval eval-v2 eval-v3 eval-repeat \
-        trace guardrails ask demo demo-rewind demo-fix demo-state reset test test-unit test-live lock clean diagram
+        trace guardrails ask demo demo-rewind demo-fix demo-state reset lint test test-unit test-live lock clean diagram
 
 PY := .venv/bin/python
 CASE ?= GS-01
@@ -9,7 +9,7 @@ help:
 	@echo "bounded-autonomous-refund-agent: targets"
 	@echo ""
 	@echo "  Setup"
-	@echo "    make setup          Python env (.venv via uv, else venv + pip)"
+	@echo "    make setup          Python env (.venv from uv.lock via uv, else venv + pip)"
 	@echo "    make ollama-up      Start Ollama only if not running, pull + warm the model"
 	@echo "    make doctor         Gateway, model, pinned digest, guardrails, one live call"
 	@echo ""
@@ -26,6 +26,7 @@ help:
 	@echo "  Verify"
 	@echo "    make test           Offline unit tests + live golden set (live skips with no model)"
 	@echo "    make test-unit      Offline only: no model, no network"
+	@echo "    make lint           ruff + mypy"
 	@echo "    make eval-repeat    Golden set N times (default 5): flakiness check"
 	@echo ""
 	@echo "  Teardown"
@@ -38,7 +39,7 @@ help:
 
 setup:
 	@if command -v uv >/dev/null 2>&1; then \
-		uv venv --python 3.12 .venv && uv pip install --python $(PY) -e '.[dev]'; \
+		uv sync --python 3.12 --extra dev --frozen; \
 	else \
 		python3 -m venv .venv && $(PY) -m pip install -q --upgrade pip && $(PY) -m pip install -q -e '.[dev]'; \
 	fi
@@ -107,6 +108,10 @@ reset:
 	@$(MAKE) --no-print-directory demo-fix >/dev/null; rm -f .killswitch; rm -rf .traces
 	@echo "reset: contract fixed, kill switch off, traces cleared"
 
+lint:
+	@$(PY) -m ruff check src tests
+	@$(PY) -m mypy
+
 test:
 	@$(PY) -m pytest
 
@@ -124,7 +129,7 @@ diagram:
 		-o docs/refund-agent-decision-pipeline.png -b white -s 2 -w 1800 -p /tmp/mmdc-puppeteer.json
 
 lock:
-	uv pip compile pyproject.toml --extra dev -o requirements.lock
+	uv lock
 
 clean:
 	rm -rf .traces .pytest_cache build *.egg-info src/*.egg-info

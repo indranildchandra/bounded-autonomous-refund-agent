@@ -7,11 +7,20 @@ import json
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 from . import agent, evals, llm, naive, showcase, traceview
-from .config import settings
+from .config import ROOT, settings
 from .contracts import Ticket
 from .ui import c, money, rule
+
+
+def _relative(path: object) -> str:
+    """Paths under the repo print relative to it: shorter, and no home directory in screenshots."""
+    try:
+        return str(Path(str(path)).resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def cmd_doctor(_: argparse.Namespace) -> int:
@@ -26,7 +35,7 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         try:
             with urllib.request.urlopen(f"{s.base_url}/api/tags", timeout=5) as r:
                 tags = {m["name"]: m["digest"] for m in json.load(r)["models"]}
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             print(c(f"  server         not reachable ({e}); run: make ollama-up", "red"))
             return 1
         digest = tags.get(s.model) or tags.get(f"{s.model}:latest")
@@ -46,7 +55,8 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     except llm.LLMError as e:
         print(c(f"  model call     FAILED: {e}", "red"))
         return 1
-    print(f"  model call     {c('ok', 'green')}  {time.perf_counter() - started:.2f}s  reply={reply.content.strip()[:40]}")
+    elapsed = time.perf_counter() - started
+    print(f"  model call     {c('ok', 'green')}  {elapsed:.2f}s  reply={reply.content.strip()[:40]}")
     return 0
 
 
@@ -54,7 +64,7 @@ def cmd_ask(a: argparse.Namespace) -> int:
     t = Ticket(ticket_id=a.ticket_id, customer_id=a.customer, order_id=a.order, message=a.message)
     decision, tracer = agent.handle(t)
     print(json.dumps(decision.model_dump(mode="json"), indent=2))
-    print(c(f"trace: {tracer.path}", "grey"))
+    print(c(f"trace: {_relative(tracer.path)}", "grey"))
     return 0
 
 
@@ -90,7 +100,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
         if passed != total:
             first = next(iter(summary["failures"]))
             print(c(f"  inspect: make trace CASE={first}", "yellow"))
-        print(c(f"  report: {report}", "grey"))
+        print(c(f"  report: {_relative(report)}", "grey"))
         worst = max(worst, total - passed)
     return 1 if worst else 0
 

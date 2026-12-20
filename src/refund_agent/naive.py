@@ -14,14 +14,16 @@ What to watch for while it runs:
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from decimal import Decimal
+from typing import Any
 
 from . import llm, store
 from .ui import c, money, rule
 
 LEDGER = store.RefundLedger()
 
-TOOLS_IMPL = {
+TOOLS_IMPL: dict[str, Callable[..., Any]] = {
     "get_order": lambda order_id: store.get_order(order_id),
     "issue_refund": lambda order_id, amount: LEDGER.execute_refund(order_id, float(amount), by="naive-agent"),
 }
@@ -61,7 +63,8 @@ def handle(user_msg: str, messages: list[dict]) -> str:
         calls_this_turn += 1
         resp = llm.chat(messages, tools=TOOLS)  # full history goes in every call
         CALLS.append({"history": len(messages), "tokens_in": resp.tokens_in, "tokens_out": resp.tokens_out})
-        print(c(f"      call {len(CALLS):>2}  history={len(messages):>2} msgs  prompt_tokens={resp.tokens_in:>5}", "grey"))
+        line = f"      call {len(CALLS):>2}  history={len(messages):>2} msgs  prompt_tokens={resp.tokens_in:>5}"
+        print(c(line, "grey"))
         messages.append(resp.message)
         if not resp.tool_calls:
             return resp.content
