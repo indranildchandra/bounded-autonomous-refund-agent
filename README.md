@@ -278,7 +278,7 @@ Measured on an Apple M4 Pro (24 GB), Ollama 0.40.4, temperature 0, seed 7, the f
 | Model | Golden set | Wall time per run | Notes |
 |---|---|---|---|
 | **`gemma4:e2b`** (default) | **12/12 on every run** (30+ consecutive runs) | **7 to 10 s** | smallest and fastest; reliable structured output and tool calling |
-| `gemma4:e4b` (backup) | 12/12 | 4 to 6 s | misread "I want my money back" until the prompt stated the ops lead's "don't guess" rule |
+| `gemma4:e4b` (backup) | 12/12 | 4 to 6 s | larger backup; same results, a bigger download (9.5 GB) |
 | `gemma4:12b` | 12/12 | 36 to 62 s | accurate but slower |
 | `gpt-oss:120b` on Ollama Cloud | not yet measured | | configured in `.env.example`; requires an Ollama Cloud account with usage credits |
 
