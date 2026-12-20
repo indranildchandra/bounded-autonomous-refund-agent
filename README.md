@@ -280,4 +280,4 @@ Contributions are welcome, especially new golden cases from real workflows. Read
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 Indranil Chandra.
+Released under the [MIT License](LICENSE).
