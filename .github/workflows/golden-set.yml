@@ -26,7 +26,9 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:11434/api/version && break; sleep 1; done
           ollama pull "$(python -c 'from refund_agent.config import settings; print(settings().model)')"
       - name: Golden set gate
-        run: python -m pytest -m live -v
+        # Tests write traces into their temporary folders; putting those under .traces/ lets the
+        # next step upload them.
+        run: mkdir -p .traces && python -m pytest -m live -v --basetemp=.traces/pytest
       - name: Upload traces
         if: always()
         uses: actions/upload-artifact@v7
