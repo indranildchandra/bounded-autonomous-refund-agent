@@ -107,18 +107,18 @@ def temp_gateway(tmp_path, monkeypatch):
 
 
 def test_pin_rewrites_one_line_and_keeps_comments(temp_gateway):
-    gateway.pin("refund-classifier", model_ref="ollama/gemma4:e4b@c6eb396dbd59")
+    gateway.pin("refund-classifier", model_ref="ollama/gemma4:e4b@eb2177adf764")
     text = temp_gateway.read_text()
-    assert "ollama/gemma4:e4b@c6eb396dbd59" in text and "never \"latest\"" in text
+    assert "ollama/gemma4:e4b@eb2177adf764" in text and "never \"latest\"" in text
     assert gateway.step().model == "gemma4:e4b"
 
 
 def test_promote_only_when_the_golden_set_passes(temp_gateway, monkeypatch):
-    monkeypatch.setattr(promotion, "local_digest", lambda model: "c6eb396dbd59")
+    monkeypatch.setattr(promotion, "local_digest", lambda model: "eb2177adf764")
     good = promotion.promote(model="gemma4:e4b", repeat=2,
                              runtime=lambda: agent.Runtime(chat=LabelModel(evals.load_cases())))
     assert good.promoted and good.pass_rates == [1.0, 1.0]
-    assert "gemma4:e4b@c6eb396dbd59" in temp_gateway.read_text()
+    assert "gemma4:e4b@eb2177adf764" in temp_gateway.read_text()
 
 
 def test_promote_refuses_a_failing_candidate(temp_gateway, monkeypatch):

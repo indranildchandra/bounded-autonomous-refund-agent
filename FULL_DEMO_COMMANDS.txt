@@ -58,7 +58,7 @@ make parlant-clean           # delete the Parlant environment and its cache
 
 # ---- Backup model ---------------------------------------------------------------------------
 ollama pull gemma4:e4b                                                     # download the larger backup model
-LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=c6eb396dbd59 make doctor eval        # health check and run the 12 cases on the backup model
+LLM_MODEL=gemma4:e4b LLM_MODEL_DIGEST=eb2177adf764 make doctor eval        # health check and run the 12 cases on the backup model
 
 # ---- Teardown -------------------------------------------------------------------------------
 make reset                   # put the repo back to normal: fix applied, kill switch off, saved traces deleted
