@@ -2,7 +2,7 @@
 
 The full demo from [`DEMO_COMMANDS.txt`](../DEMO_COMMANDS.txt), run once and recorded exactly as the terminal printed it, for anyone who wants to see the output without installing anything.
 
-Recorded on 2026-12-21 on an Apple M4 Pro, with local Ollama and `gemma4:e2b` (the model pinned in [`gateway.yaml`](../gateway.yaml)). A run of your own will differ in timings, run ids and the wording of model-written replies; decisions, amounts and pass counts come from code and stay the same.
+Recorded on 2026-12-21 with local Ollama and `gemma4:e2b` (the model pinned in [`gateway.yaml`](../gateway.yaml)). A run of your own will differ in timings, run ids and the wording of model-written replies; decisions, amounts and pass counts come from code and stay the same.
 
 | Step | Command | What it shows |
 |---|---|---|

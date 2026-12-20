@@ -49,7 +49,7 @@ cd bounded-autonomous-refund-agent
 make setup        # .venv from uv.lock (uv if present, else venv + pip); copies .env.example to .env
 make ollama-up    # starts Ollama only if it is not already running; pulls + warms gemma4:e2b
 make doctor       # gateway, model, pinned digest, guardrails, one live call
-make eval         # the golden set: expect 12/12 in under 10 seconds on an M-series laptop
+make eval         # the golden set: expect 12/12 in under 10 seconds on a local model
 ```
 
 `make demo` runs the full demo with a pause between steps. `make ollama-down` unloads the model afterwards and stops Ollama only if this repo started it.
@@ -71,7 +71,7 @@ Every dependency is pinned, so a fresh clone installs the same versions that CI 
 | macOS or Linux | Windows: use WSL2 |
 | Python 3.11 or newer | CI tests 3.11 to 3.15; `make setup` uses 3.12 through [uv](https://docs.astral.sh/uv/), which downloads it if needed |
 | [Ollama](https://ollama.com/download) | for the local path. `brew install ollama` on macOS |
-| ~8 GB free RAM | gemma4:e2b loaded (`ollama ps` showed up to 7.0 GB on Apple Silicon) |
+| ~8 GB free RAM | gemma4:e2b loaded (`ollama ps` showed up to 7.0 GB) |
 | or an Ollama Cloud key **with credits** | for the no-local-compute path; see [Configuration](#configuration) |
 
 ---
@@ -273,7 +273,7 @@ make test-parlant     # 10 tests against the installed Parlant package (no serve
 
 ## Model choice
 
-Measured on an Apple M4 Pro (24 GB), Ollama 0.40.4, temperature 0, seed 7, the full golden set with 4 workers:
+Measured locally with Ollama 0.40.4, temperature 0, seed 7, the full golden set with 4 workers:
 
 | Model | Golden set | Wall time per run | Notes |
 |---|---|---|---|
