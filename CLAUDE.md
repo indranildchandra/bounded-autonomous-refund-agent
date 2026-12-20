@@ -18,7 +18,7 @@ The runnable companion to the "Bounded Autonomy" session: a refund-approval agen
 - The store clock is pinned (`STORE_TODAY`); do not use `date.today()` in policy.
 - The classifier prompt lives in `prompts/classify/vN.txt`, pinned with the model in `gateway.yaml`. A prompt change is a new version file, promoted with `make promote PROMPT=prompts/classify@vN`; never edit a released version in place.
 - `rollout.py` defaults to the `approve` stage; the demo depends on that default. Only the rollout service executes refunds, under its own identity, and only inside the slice.
-- Every slide snippet has code in `examples/` or `src/` (the README's "Slides and code" table). `tests/test_slides.py` and the CI `examples` step run every example with `--offline`; keep them passing, and keep the lines a slide quotes stable.
+- Every slide snippet has code in `examples/` or `src/` (the README's "Slides and code" table). `tests/test_slides.py` and the CI `demo-integrity` job run every example with `--offline`; keep them passing, and keep the lines a slide quotes stable.
 
 ## Parlant (optional)
 

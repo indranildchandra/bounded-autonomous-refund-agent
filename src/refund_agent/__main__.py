@@ -1,4 +1,4 @@
-"""Command line: doctor, ask, eval, trace, naive, guardrails. See `refund-agent --help`."""
+"""Command line: doctor, ask, eval, trace, naive, guardrails, promote. See `refund-agent --help`."""
 
 from __future__ import annotations
 

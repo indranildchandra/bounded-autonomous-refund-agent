@@ -58,9 +58,9 @@ make eval         # the golden set: expect 12/12 in under 10 seconds on an M-ser
 
 Every dependency is pinned, so a fresh clone installs the same versions that CI tested:
 
-- **[`uv.lock`](uv.lock)** is the source of truth: exact versions of every package, for every platform and Python version. `make setup` runs `uv sync --frozen` with Python 3.12 (from [`.python-version`](.python-version); uv downloads it if it is not installed), so nothing is re-resolved on your machine.
+- **[`uv.lock`](uv.lock)** is the source of truth: exact versions of every package, for every platform and Python version. `make setup` runs `uv sync --frozen` with Python 3.12 (also recorded in [`.python-version`](.python-version); uv downloads it if it is not installed), so nothing is re-resolved on your machine.
 - **Without uv:** [`requirements.txt`](requirements.txt) and [`requirements-parlant.txt`](requirements-parlant.txt) are exported from the same lock. `make setup` falls back to them automatically, or by hand: `pip install -r requirements.txt && pip install --no-deps -e .`
-- **Python:** the agent is tested on 3.11 to 3.15 (CI runs 3.11 to 3.14 on every push). The Parlant environment uses 3.12, inside Parlant's supported range of 3.10 to 3.14.
+- **Python:** CI runs the offline suite on 3.11 to 3.14 on every push; it also passes locally on 3.15. The Parlant environment uses 3.12, inside Parlant's supported range of 3.10 to 3.14.
 - **Two environments:** `.venv` holds the agent's dependencies (`pydantic`, `pyyaml` and dev tools); `.venv-parlant` adds Parlant and its dependencies, so the larger Parlant tree never conflicts with the agent's.
 - **Changing a dependency:** edit `pyproject.toml`, run `make lock`, commit `uv.lock` and both requirements files. CI fails if the requirements files drift from the lock.
 
@@ -69,7 +69,7 @@ Every dependency is pinned, so a fresh clone installs the same versions that CI 
 | Requirement | Notes |
 |---|---|
 | macOS or Linux | Windows: use WSL2 |
-| Python 3.11 or newer | tested on 3.11 to 3.15; `make setup` uses 3.12 through [uv](https://docs.astral.sh/uv/), which downloads it if needed |
+| Python 3.11 or newer | CI tests 3.11 to 3.14 (also passes on 3.15); `make setup` uses 3.12 through [uv](https://docs.astral.sh/uv/), which downloads it if needed |
 | [Ollama](https://ollama.com/download) | for the local path. `brew install ollama` on macOS |
 | ~8 GB free RAM | gemma4:e2b loaded (`ollama ps` showed up to 7.0 GB on Apple Silicon) |
 | or an Ollama Cloud key **with credits** | for the no-local-compute path; see [Configuration](#configuration) |
@@ -137,7 +137,7 @@ Every failure path (contract violation, model outage, open breaker, budget, step
 ```text
 src/refund_agent/
   llm.py          the whole model interface: one function over Ollama /api/chat (stdlib only)
-  config.py       settings from .env and gateway.yaml; __main__.py the CLI (doctor, ask, eval, trace, promote)
+  config.py       settings from .env and gateway.yaml; __main__.py the CLI (doctor, ask, eval, trace, naive, guardrails, promote)
   agent.py        the state machine and the single model call (with one repair attempt)
   contracts.py    Pydantic contracts: tool outputs, model output, proposal, decision
   tools.py        the tool boundary: scope check, ownership, contract, idempotency, audit span
@@ -155,7 +155,7 @@ examples/                 one runnable file per slide snippet; examples/patterns
 examples/parlant/         Parlant conversation layer: server.py (refund desk) and demo.py (make parlant)
 gateway.yaml, prompts/    model and prompt pins; prompts/classify/v1.txt is the classifier prompt
 sql/                      refund_proposals schema and the override-rate query
-docs/                     decision-pipeline diagram (.mmd source + .png) and the demo screenshots
+docs/                     parlant.md, the decision-pipeline diagram (.mmd source + .png) and the demo screenshots
 evals/golden_set.yaml     12 cases, owner notes, expected decisions
 uv.lock                   pinned dependencies (source of truth); requirements*.txt are exported from it
 demo/contract-fix.patch   the contract fix (applied on main; make demo-rewind removes it)
@@ -261,7 +261,7 @@ make parlant          # examples/parlant/demo.py: four live conversations on loc
 make test-parlant     # 10 tests against the installed Parlant package (no server, no model); also run in CI
 ```
 
-Four consecutive runs on gemma4:e2b passed 4/4 checks each, in about 50 seconds per run. Details, use cases and where Parlant does not belong: [docs/parlant.md](docs/parlant.md).
+10 consecutive runs on gemma4:e2b passed 4/4 checks each, in about a minute per run. Details, use cases and where Parlant does not belong: [docs/parlant.md](docs/parlant.md).
 
 <details>
 <summary><b>make parlant output</b></summary>
@@ -288,7 +288,7 @@ The results are stable because the model's task is narrow (one classification ag
 
 ## Configuration
 
-The model and prompt pins live in `gateway.yaml`; everything else lives in `.env` (gitignored; `.env.example` documents each key).
+The model and prompt pins live in `gateway.yaml`; everything else lives in `.env` (gitignored; `.env.example` documents the common keys, and the table below lists every key).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -305,6 +305,10 @@ The model and prompt pins live in `gateway.yaml`; everything else lives in `.env
 | `STORE_TODAY` | `2026-12-15` | pinned clock so return windows never drift in evals |
 | `ROLLOUT_STAGE` | `approve` | `shadow`, `suggest`, `approve` or `act_alone` ([`rollout.py`](src/refund_agent/rollout.py)) |
 | `ROLLOUT_SLICE_REASONS`, `ROLLOUT_SLICE_MAX_RUPEES` | `damaged`, `1000` | the slice that `act_alone` may execute without a person |
+| `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` | `60`, `2` | per model call: timeout in seconds, retries on 408, 429 and 5xx |
+| `AGENT_BREAKER_COOLDOWN_S` | `30` | how long the open breaker refuses model calls |
+| `STORE_LATENCY_MS` | `0` | simulated latency of the store APIs (the orchestrator example sets 250) |
+| `TRACE_DIR` | `.traces/` | where JSONL traces and eval reports are written |
 | `AGENT_FLAGS` | empty | runtime flags, e.g. `refund_agent.kill_writes` (or one per line in `.flags`) |
 
 **Ollama Cloud instead of a local model:** set `LLM_BASE_URL=https://ollama.com`, `LLM_MODEL=gpt-oss:120b`, `LLM_THINK=low` and `OLLAMA_API_KEY` (create one at [ollama.com/settings/keys](https://ollama.com/settings/keys); the account needs [usage credits or a plan](https://ollama.com/plans)). `make doctor` confirms, then run `make eval-repeat N=5` before trusting a new model.
@@ -322,7 +326,7 @@ make test-parlant # 10 tests in .venv-parlant: the real @p.tool, model routes, i
 make eval-repeat N=10   # flakiness check: the golden set ten times
 ```
 
-The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs on every push: ruff and mypy, a check that the requirements files match `uv.lock`, the offline suite on Python 3.11 to 3.14 from the pinned requirements, the Parlant tests with the real Parlant package, and a demo-integrity job that rewinds the contract, checks that exactly GS-01 fails, re-applies the fix and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
+The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs on every push: ruff and mypy, a check that the requirements files match `uv.lock`, the offline suite on Python 3.11 to 3.14 from the pinned requirements, the Parlant tests with the real Parlant package, and a demo-integrity job that rewinds the contract, checks that exactly GS-01 fails, re-applies the fix, runs every slide example with `--offline` and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
 
 ---
 

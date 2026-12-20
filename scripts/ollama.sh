@@ -5,7 +5,8 @@
 #   down    unload the demo model; stop the server ONLY if this script started it
 #   kill    emergency reset: unload every model and stop every Ollama server process
 #
-# Model and endpoint come from .env (LLM_MODEL, LLM_BASE_URL), defaulting to gemma4:e2b on :11434.
+# The model and digest come from the pin in gateway.yaml (LLM_MODEL / LLM_MODEL_DIGEST in .env or the
+# environment override it, as in the agent); the endpoint from LLM_BASE_URL, defaulting to :11434.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,10 +16,15 @@ LOG_FILE="$RUN_DIR/ollama.log"
 mkdir -p "$RUN_DIR"
 
 # Read LLM_* from .env without exporting secrets into this shell.
-env_value() { [ -f "$ROOT/.env" ] && sed -n "s/^$1=//p" "$ROOT/.env" | tail -1 | tr -d '"'"'"; }
-MODEL="${LLM_MODEL:-$(env_value LLM_MODEL)}"; MODEL="${MODEL:-gemma4:e2b}"
+env_value() { [ -f "$ROOT/.env" ] || return 0; sed -n "s/^$1=//p" "$ROOT/.env" | tail -1 | tr -d '"'"'"; }
+# The refund-classifier pin, e.g. "model:  ollama/gemma4:e2b@7fbdbf8f5e45" -> gemma4:e2b and 7fbdbf8f5e45.
+# Never fatal: 'make ollama-kill' must work even with gateway.yaml missing or edited by hand.
+PIN="$(awk '/^refund-classifier:/ {s = 1; next} /^[^[:space:]#]/ {s = 0} s && $1 == "model:" {print $2; exit}' \
+  "$ROOT/gateway.yaml" 2>/dev/null | tr -d '"'"'" || true)"
+PIN="${PIN#*/}"; PIN_MODEL="${PIN%@*}"; PIN_DIGEST=""; [[ "$PIN" == *@* ]] && PIN_DIGEST="${PIN#*@}"
+MODEL="${LLM_MODEL:-$(env_value LLM_MODEL)}"; MODEL="${MODEL:-${PIN_MODEL:-gemma4:e2b}}"
 BASE_URL="${LLM_BASE_URL:-$(env_value LLM_BASE_URL)}"; BASE_URL="${BASE_URL:-http://localhost:11434}"
-DIGEST="${LLM_MODEL_DIGEST:-$(env_value LLM_MODEL_DIGEST)}"; DIGEST="${DIGEST:-7fbdbf8f5e45}"
+DIGEST="${LLM_MODEL_DIGEST:-$(env_value LLM_MODEL_DIGEST)}"; DIGEST="${DIGEST:-$PIN_DIGEST}"
 KEEP_ALIVE="${OLLAMA_KEEP_ALIVE_DEMO:-60m}"
 # Every ollama CLI call below (serve, show, ps, stop, pull) targets the configured endpoint.
 if [[ "$BASE_URL" != https://* ]]; then export OLLAMA_HOST="${BASE_URL#http://}"; fi
@@ -66,6 +72,7 @@ cmd_status() {
   local digest
   digest="$(curl -s "$BASE_URL/api/tags" | MODEL="$MODEL" python3 -c 'import json,os,sys; m=os.environ["MODEL"]; print(next((x["digest"][:12] for x in json.load(sys.stdin)["models"] if x["name"] in (m, m+":latest")), ""))')"
   if [ -z "$digest" ]; then warn "$MODEL not pulled"
+  elif [[ -z "$DIGEST" ]]; then warn "$MODEL digest $digest; no digest is pinned, so drift cannot be detected"
   elif [[ "$digest" == "$DIGEST"* ]]; then ok "$MODEL digest $digest matches the pinned $DIGEST"
   else warn "$MODEL digest $digest differs from pinned $DIGEST: run the golden set before trusting it"; fi
   say "loaded models:"

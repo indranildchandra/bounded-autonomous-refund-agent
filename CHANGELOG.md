@@ -15,11 +15,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - `gateway.yaml` and `prompts/classify/v1.txt`: the classifier's model and prompt are pinned in config; every run records the prompt version. `make promote` rewrites a pin only when the golden set passes.
 - `src/refund_agent/rollout.py` (shadow, suggest, approve, act alone; default approve, unchanged behaviour) and `flags.py` (`refund_agent.kill_writes`).
 - `guardrails.guarded` and `agent.run_refund_agent`: limits, timeout and a human-queue fallback around one ticket.
-- Parlant refund desk: a condition-and-action observation for refunds above the order total, and an explicit instruction to call the decision tool when the message already has the order and the problem.
+- Parlant refund desk: an observation (condition and note) for refunds above the order total, and an explicit instruction to call the decision tool when the message already has the order and the problem.
 
 ### Changed
 
 - CI tests Python 3.11 to 3.14.
+- `scripts/ollama.sh` and the live golden-set workflow take the model from `gateway.yaml`; the workflow installs the pinned requirements. `ollama.sh` no longer exits silently when `.env` or `gateway.yaml` is missing, and says so when no digest is pinned.
+- `.gitignore` covers editor and coding-assistant settings (`.vscode/`, `.cursor/`, `.claude/`, `CLAUDE.local.md`).
 - Packaging metadata uses an SPDX license expression (no build warnings).
 
 ## [0.1.0] - 2026-12-20

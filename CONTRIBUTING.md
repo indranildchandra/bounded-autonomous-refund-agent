@@ -20,7 +20,7 @@ make test-parlant   # if you touched examples/parlant (needs make parlant-setup)
 make demo-state     # must print: contract: FIXED
 ```
 
-CI runs on every push: lint (ruff, mypy, shellcheck, and a check that the requirements files match `uv.lock`), the offline suite on Python 3.11 to 3.14 including every example with `--offline`, the Parlant tests against the pinned Parlant package, and a demo-integrity job that rewinds the contract and checks that exactly one golden case fails.
+CI runs on every push: lint (ruff, mypy, and a check that the requirements files match `uv.lock`), the offline suite on Python 3.11 to 3.14, the Parlant tests against the pinned Parlant package, and a demo-integrity job that rewinds the contract and checks that exactly one golden case fails, runs every example with `--offline`, and runs shellcheck on `scripts/`.
 
 ## Ground rules
 

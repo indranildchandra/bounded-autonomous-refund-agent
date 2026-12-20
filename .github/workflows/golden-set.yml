@@ -1,6 +1,6 @@
 name: Golden set (live model)
 
-# The pytest gate against a real model: Ollama on the runner, the same pinned gemma4:e2b.
+# The pytest gate against a real model: Ollama on the runner, the model pinned in gateway.yaml.
 # On demand only (Actions tab -> Run workflow); a 7 GB model download is too heavy for every push.
 on:
   workflow_dispatch:
@@ -11,7 +11,6 @@ jobs:
     timeout-minutes: 45
     env:
       LLM_BASE_URL: http://localhost:11434
-      LLM_MODEL: gemma4:e2b
       LLM_TIMEOUT_S: "180"
     steps:
       - uses: actions/checkout@v4
@@ -19,13 +18,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: python -m pip install -e '.[dev]'
+        run: python -m pip install -r requirements.txt && python -m pip install --no-deps -e .
       - name: Ollama
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           (ollama serve > /tmp/ollama.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf localhost:11434/api/version && break; sleep 1; done
-          ollama pull "$LLM_MODEL"
+          ollama pull "$(python -c 'from refund_agent.config import settings; print(settings().model)')"
       - name: Golden set gate
         run: python -m pytest -m live -v
       - name: Upload traces

@@ -234,3 +234,9 @@ __marimo__/
 .flags
 # Speaker's working notes for the slide deck; not part of the published docs
 docs/slides.md
+
+# Editor and coding-assistant settings (personal, per machine)
+.vscode/
+.cursor/
+.claude/
+CLAUDE.local.md
