@@ -7,7 +7,7 @@
 *Code for a talk on taking agents from prototype to production inside a customer's stack. The decision path is plain Python; model calls go to Ollama (local or Ollama Cloud) through a ~100-line standard-library client; an optional [Parlant](https://www.parlant.io/) layer handles customer conversations.*
 
 [![CI](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/indranildchandra/bounded-autonomous-refund-agent/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Ollama gemma4:e2b](https://img.shields.io/badge/Ollama-gemma4%3Ae2b-000000?logo=ollama&logoColor=white)](https://ollama.com/library/gemma4:e2b)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -60,7 +60,7 @@ Every dependency is pinned, so a fresh clone installs the same versions that CI 
 
 - **[`uv.lock`](uv.lock)** is the source of truth: exact versions of every package, for every platform and Python version. `make setup` runs `uv sync --frozen` with Python 3.12 (also recorded in [`.python-version`](.python-version); uv downloads it if it is not installed), so nothing is re-resolved on your machine.
 - **Without uv:** [`requirements.txt`](requirements.txt) and [`requirements-parlant.txt`](requirements-parlant.txt) are exported from the same lock. `make setup` falls back to them automatically, or by hand: `pip install -r requirements.txt && pip install --no-deps -e .`
-- **Python:** CI runs the offline suite on 3.11 to 3.14 on every push; it also passes locally on 3.15. The Parlant environment uses 3.12, inside Parlant's supported range of 3.10 to 3.14.
+- **Python:** CI runs the offline suite on 3.11 to 3.15 on every push. The Parlant environment uses 3.12, inside Parlant's supported range of 3.10 to 3.14.
 - **Two environments:** `.venv` holds the agent's dependencies (`pydantic`, `pyyaml` and dev tools); `.venv-parlant` adds Parlant and its dependencies, so the larger Parlant tree never conflicts with the agent's.
 - **Changing a dependency:** edit `pyproject.toml`, run `make lock`, commit `uv.lock` and both requirements files. CI fails if the requirements files drift from the lock.
 
@@ -69,7 +69,7 @@ Every dependency is pinned, so a fresh clone installs the same versions that CI 
 | Requirement | Notes |
 |---|---|
 | macOS or Linux | Windows: use WSL2 |
-| Python 3.11 or newer | CI tests 3.11 to 3.14 (also passes on 3.15); `make setup` uses 3.12 through [uv](https://docs.astral.sh/uv/), which downloads it if needed |
+| Python 3.11 or newer | CI tests 3.11 to 3.15; `make setup` uses 3.12 through [uv](https://docs.astral.sh/uv/), which downloads it if needed |
 | [Ollama](https://ollama.com/download) | for the local path. `brew install ollama` on macOS |
 | ~8 GB free RAM | gemma4:e2b loaded (`ollama ps` showed up to 7.0 GB on Apple Silicon) |
 | or an Ollama Cloud key **with credits** | for the no-local-compute path; see [Configuration](#configuration) |
@@ -309,6 +309,7 @@ The model and prompt pins live in `gateway.yaml`; everything else lives in `.env
 | `AGENT_BREAKER_COOLDOWN_S` | `30` | how long the open breaker refuses model calls |
 | `STORE_LATENCY_MS` | `0` | simulated latency of the store APIs (the orchestrator example sets 250) |
 | `TRACE_DIR` | `.traces/` | where JSONL traces and eval reports are written |
+| `REFUND_AGENT_ROOT` | the checkout | the repository folder (data, golden set, `gateway.yaml`, prompts); only needed for an installed wheel run outside the checkout |
 | `AGENT_FLAGS` | empty | runtime flags, e.g. `refund_agent.kill_writes` (or one per line in `.flags`) |
 
 **Ollama Cloud instead of a local model:** set `LLM_BASE_URL=https://ollama.com`, `LLM_MODEL=gpt-oss:120b`, `LLM_THINK=low` and `OLLAMA_API_KEY` (create one at [ollama.com/settings/keys](https://ollama.com/settings/keys); the account needs [usage credits or a plan](https://ollama.com/plans)). `make doctor` confirms, then run `make eval-repeat N=5` before trusting a new model.
@@ -319,14 +320,14 @@ The model and prompt pins live in `gateway.yaml`; everything else lives in `.env
 
 ```bash
 make lint         # ruff + mypy (strict optional, pydantic plugin): both clean
-make test-unit    # 122 offline tests: no model, no network (contracts, policy, tools, guardrails, agent, client, slide examples)
+make test-unit    # 123 offline tests: no model, no network (contracts, policy, tools, guardrails, agent, client, slide examples)
 make test-live    # the golden set against the configured model (skips if none is reachable)
-make test         # both: 134 tests (the Parlant tests skip here; they run with make test-parlant)
+make test         # both: 135 tests (the Parlant tests skip here; they run with make test-parlant)
 make test-parlant # 10 tests in .venv-parlant: the real @p.tool, model routes, identity, amounts
 make eval-repeat N=10   # flakiness check: the golden set ten times
 ```
 
-The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs on every push: ruff and mypy, a check that the requirements files match `uv.lock`, the offline suite on Python 3.11 to 3.14 from the pinned requirements, the Parlant tests with the real Parlant package, and a demo-integrity job that rewinds the contract, checks that exactly GS-01 fails, re-applies the fix, runs every slide example with `--offline` and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
+The offline agent tests replace the model with the golden set's own labels, so a red offline test is a bug in deterministic code, never the model. The Ollama client is tested against a local HTTP stub (request shape, no key over plain HTTP, retries, error surfacing). CI runs on every push: ruff and mypy, a check that the requirements files match `uv.lock`, the offline suite on Python 3.11 to 3.15 from the pinned requirements, the Parlant tests with the real Parlant package, a package job that builds the sdist and wheel with no warnings, installs the wheel into a clean environment and runs the golden set from it, and a demo-integrity job that rewinds the contract, checks that exactly GS-01 fails, re-applies the fix, runs every slide example with `--offline` and shellchecks the scripts; [`golden-set.yml`](.github/workflows/golden-set.yml) runs the live gate on demand against a local Ollama on the runner.
 
 ---
 

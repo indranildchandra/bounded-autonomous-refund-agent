@@ -10,8 +10,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -32,10 +32,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -47,8 +47,8 @@ jobs:
   parlant:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -57,11 +57,46 @@ jobs:
       - name: Parlant tests (real Parlant package; no server, no model)
         run: python -m pytest tests/test_parlant.py tests/test_examples.py -v
 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the sdist and wheel (fails on any build warning)
+        run: |
+          python -m pip install build
+          python -m build 2>&1 | tee /tmp/build.log
+          if grep -iE 'SetuptoolsDeprecationWarning|SetuptoolsWarning|^warning|UserWarning' /tmp/build.log; then exit 1; fi
+      - name: Every module is in the wheel
+        run: |
+          for f in src/refund_agent/*.py src/refund_agent/py.typed; do
+            unzip -l dist/*.whl | grep -q "refund_agent/$(basename "$f")" || { echo "missing from wheel: $f"; exit 1; }
+          done
+      - name: Install the wheel (dependencies from pyproject.toml) and run it from the checkout
+        run: |
+          python -m venv /tmp/wheel && /tmp/wheel/bin/pip install dist/*.whl
+          /tmp/wheel/bin/refund-agent --help
+          cat > /tmp/wheel_smoke.py <<'EOF'
+          import sys
+          sys.path.insert(0, "tests")
+          from fakes import LabelModel
+          from refund_agent import agent, evals
+          assert "/site-packages/" in agent.__file__, agent.__file__
+          cases = evals.load_cases()
+          _, results = evals.run(rt=agent.Runtime(chat=LabelModel(cases)))
+          failed = [r.case["id"] for r in results if not r.passed]
+          assert not failed, failed
+          print(len(results), "golden cases pass from the installed wheel")
+          EOF
+          /tmp/wheel/bin/python /tmp/wheel_smoke.py
+
   demo-integrity:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: main ships the fixed contract, and the demo patch still rewinds cleanly

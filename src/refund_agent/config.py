@@ -11,7 +11,28 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+
+def _find_root() -> Path:
+    """The repository: the store data, golden set, gateway.yaml and prompts live there, not in the package.
+
+    An editable install or a source checkout finds it next to the code. An installed wheel finds it
+    by walking up from the working directory, or from REFUND_AGENT_ROOT if that is set.
+    """
+    if os.getenv("REFUND_AGENT_ROOT"):
+        return Path(os.environ["REFUND_AGENT_ROOT"]).resolve()
+    beside_code = Path(__file__).resolve().parents[2]
+    if (beside_code / "gateway.yaml").is_file():
+        return beside_code
+    cwd = Path.cwd().resolve()
+    found = next((d for d in (cwd, *cwd.parents) if (d / "gateway.yaml").is_file()), None)
+    if found is None:
+        raise RuntimeError("refund_agent runs from a checkout of the repository (it reads data/, evals/, "
+                           "gateway.yaml and prompts/ there): run it inside the cloned folder, or set "
+                           "REFUND_AGENT_ROOT to that folder")
+    return found
+
+
+ROOT = _find_root()
 
 
 def _load_dotenv(path: Path = ROOT / ".env") -> None:

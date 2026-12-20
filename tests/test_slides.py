@@ -607,3 +607,23 @@ def test_guarded_reraises_base_exceptions():
 
     with pytest.raises(KeyboardInterrupt):
         interrupted(1)
+
+
+# --- packaging: an installed wheel finds the checkout it runs in ------------------------------------
+
+
+def test_root_discovery(tmp_path, monkeypatch):
+    from refund_agent import config
+
+    assert config._find_root() == ROOT                                   # editable install / checkout
+    monkeypatch.setattr(config, "__file__", str(tmp_path / "site-packages" / "refund_agent" / "config.py"))
+    (tmp_path / "repo" / "sub").mkdir(parents=True)
+    (tmp_path / "repo" / "gateway.yaml").write_text("")
+    monkeypatch.chdir(tmp_path / "repo" / "sub")
+    assert config._find_root() == tmp_path / "repo"                      # installed, run inside a checkout
+    monkeypatch.setenv("REFUND_AGENT_ROOT", str(tmp_path))
+    assert config._find_root() == tmp_path                               # explicit
+    monkeypatch.delenv("REFUND_AGENT_ROOT")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(RuntimeError, match="REFUND_AGENT_ROOT"):
+        config._find_root()                                               # nowhere: a clear message
