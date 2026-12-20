@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately through GitHub's [private vulnerability reporting](https://github.com/indranildchandra/bounded-autonomous-refund-agent/security/advisories/new) rather than a public issue. You should get a response within a few days.
+Please do not post exploit details in a public issue. Instead, [open an issue](https://github.com/indranildchandra/bounded-autonomous-refund-agent/issues/new?template=bug_report.yml) titled **"Security contact request"** with no details, and the maintainer will follow up to arrange a private channel. You should get a response within a few days.
 
 ## Scope
 
