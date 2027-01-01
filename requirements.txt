@@ -1,4 +1,4 @@
-annotated-types==0.8.0
+annotated-types==0.9.0
     # via pydantic
 ast-serialize==0.13.1
     # via mypy
@@ -24,7 +24,7 @@ pydantic==2.14.4
     # via bounded-autonomous-refund-agent
 pydantic-core==2.50.5
     # via pydantic
-pygments==2.21.0
+pygments==2.21.1
     # via pytest
 pytest==9.2.0
     # via bounded-autonomous-refund-agent
@@ -32,7 +32,7 @@ pyyaml==6.0.5
     # via bounded-autonomous-refund-agent
 ruff==0.17.8
     # via bounded-autonomous-refund-agent
-types-pyyaml==6.0.12.20261220
+types-pyyaml==6.0.12.20261229
     # via bounded-autonomous-refund-agent
 typing-extensions==4.16.0
     # via
