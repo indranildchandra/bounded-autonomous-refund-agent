@@ -6,7 +6,7 @@ aiohappyeyeballs==2.7.1
     # via aiohttp
 aiohttp==3.14.5
     # via litellm
-aiopenapi3==0.8.1
+aiopenapi3==0.11.0
     # via parlant
 aiorwlock==1.6.0
     # via parlant
@@ -16,9 +16,9 @@ aiosqlite==0.22.1
     # via parlant
 annotated-doc==0.0.7
     # via fastapi
-annotated-types==0.8.0
+annotated-types==0.9.0
     # via pydantic
-anyio==4.16.0
+anyio==4.17.0
     # via
     #   fastapi
     #   httpx
@@ -39,7 +39,7 @@ attrs==26.1.0
     #   jsonschema
     #   jsonschema-path
     #   referencing
-authlib==1.9.12
+authlib==1.10.0
     # via parlant
 backports-tarfile==1.2.0 ; python_full_version < '3.12'
     # via jaraco-context
@@ -47,11 +47,11 @@ beartype==0.23.1
     # via
     #   fastmcp-slim
     #   py-key-value-aio
-boto3==1.45.5
+boto3==1.45.10
     # via
     #   litellm
     #   parlant
-botocore==1.45.5
+botocore==1.45.10
     # via
     #   boto3
     #   s3transfer
@@ -59,7 +59,7 @@ cachetools==8.0.5
     # via
     #   parlant
     #   py-key-value-aio
-caio==1.0.0
+caio==1.0.1
     # via aiofile
 certifi==2026.11.20
     # via
@@ -70,7 +70,7 @@ certifi==2026.11.20
     #   requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
-chardet==7.7.0
+chardet==7.8.0
     # via prance
 charset-normalizer==3.5.3
     # via requests
@@ -85,7 +85,7 @@ colorama==0.4.6
     #   parlant
     #   pytest
     #   tqdm
-coloredlogs==15.0.1
+coloredlogs==15.0.2
     # via parlant
 contextvars==2.4
     # via parlant
@@ -93,7 +93,7 @@ contourpy==1.3.3 ; python_full_version < '3.12'
     # via matplotlib
 contourpy==1.4.0 ; python_full_version >= '3.12'
     # via matplotlib
-croniter==8.0.0
+croniter==8.0.1
     # via parlant
 cryptography==51.0.1
     # via
@@ -103,7 +103,7 @@ cryptography==51.0.1
     #   secretstorage
 cycler==0.12.1
     # via matplotlib
-cyclopts==5.8.1
+cyclopts==5.10.0
     # via fastmcp-slim
 deprecated==1.3.1 ; python_full_version < '3.12'
     # via limits
@@ -119,11 +119,11 @@ email-validator==2.4.0
     #   fastmcp-slim
 exceptiongroup==1.3.2
     # via fastmcp-slim
-fastapi==0.168.3
+fastapi==0.170.3
     # via parlant
-fastmcp==4.2.10
+fastmcp==4.2.12
     # via parlant
-fastmcp-slim==4.2.10
+fastmcp-slim==4.2.12
     # via fastmcp
 fastuuid==0.14.0 ; python_full_version < '3.15'
     # via litellm
@@ -144,7 +144,7 @@ googleapis-common-protos==1.76.0
     #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-griffelib==2.4.1
+griffelib==2.5.0
     # via fastmcp-slim
 grpcio==1.86.1
     # via
@@ -166,7 +166,7 @@ hpack==4.2.0
     # via h2
 httpcore==1.0.9
     # via httpx
-httpcore2==2.18.1 ; sys_platform != 'emscripten'
+httpcore2==2.18.4 ; sys_platform != 'emscripten'
     # via httpx2
 httpx==0.29.0
     # via
@@ -175,7 +175,7 @@ httpx==0.29.0
     #   parlant
 httpx-sse==0.4.3
     # via parlant
-httpx2==2.18.1
+httpx2==2.18.4
     # via
     #   fastmcp-slim
     #   huggingface-hub
@@ -190,7 +190,7 @@ huggingface-hub==2.8.0
     #   tokenizers
 humanfriendly==10.1
     # via coloredlogs
-hyperframe==6.1.0
+hyperframe==6.2.1
     # via h2
 idna==3.22
     # via
@@ -202,7 +202,7 @@ idna==3.22
     #   yarl
 immutables==0.21
     # via contextvars
-importlib-metadata==8.9.0
+importlib-metadata==10.2.0
     # via
     #   keyring
     #   litellm
@@ -265,7 +265,7 @@ librt==0.17.0 ; platform_python_implementation != 'PyPy'
     # via mypy
 limits==5.8.0
     # via parlant
-litellm==1.113.7
+litellm==1.115.1
     # via parlant
 markdown-it-py==4.4.0
     # via rich
@@ -275,11 +275,11 @@ matplotlib==3.11.2
     # via networkx
 maxminddb==3.3.0
     # via parlant
-mcp==2.4.0
+mcp==2.4.1
     # via
     #   fastmcp-slim
     #   parlant
-mcp-types==2.4.0
+mcp-types==2.4.1
     # via
     #   fastmcp-slim
     #   mcp
@@ -318,7 +318,7 @@ numpy==2.4.6 ; python_full_version < '3.12'
     #   pandas
     #   parlant
     #   scipy
-numpy==2.5.5 ; python_full_version >= '3.12'
+numpy==2.6.0 ; python_full_version >= '3.12'
     # via
     #   contourpy
     #   matplotlib
@@ -327,7 +327,7 @@ numpy==2.5.5 ; python_full_version >= '3.12'
     #   pandas
     #   parlant
     #   scipy
-openai==3.74.1
+openai==3.76.1
     # via
     #   litellm
     #   parlant
@@ -337,7 +337,7 @@ openapi-schema-validator==0.9.0
     # via openapi-spec-validator
 openapi-spec-validator==0.9.0
     # via openapi3-parser
-openapi3-parser==1.1.21
+openapi3-parser==2.0.0
     # via parlant
 opentelemetry-api==1.46.2
     # via
@@ -447,7 +447,7 @@ pydantic-settings==2.16.4
     #   litellm
     #   openapi-schema-validator
     #   openapi-spec-validator
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   pytest
     #   rich
@@ -458,7 +458,7 @@ pyparsing==3.3.4
     # via matplotlib
 pyperclip==1.11.0
     # via fastmcp-slim
-pyreadline3==3.6.1 ; sys_platform == 'win32'
+pyreadline3==5.0.5 ; sys_platform == 'win32'
     # via humanfriendly
 pytest==9.2.0
     # via bounded-autonomous-refund-agent
@@ -469,7 +469,7 @@ python-dateutil==4.0.0
     #   matplotlib
     #   pandas
     #   parlant
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via
     #   fastmcp-slim
     #   litellm
@@ -499,7 +499,7 @@ referencing==0.37.0
     #   jsonschema-specifications
     #   openapi-schema-validator
     #   types-jsonschema
-regex==2026.12.19
+regex==2026.12.32
     # via tiktoken
 requests==2.34.2
     # via
@@ -518,7 +518,7 @@ rich==15.0.0
     #   rich-rst
 rich-rst==2.2.0
     # via cyclopts
-rpds-py==2026.9.1
+rpds-py==2026.12.2
     # via
     #   jsonschema
     #   referencing
@@ -526,7 +526,7 @@ ruamel-yaml==0.19.1
     # via prance
 ruff==0.17.8
     # via bounded-autonomous-refund-agent
-s3transfer==0.19.4
+s3transfer==0.19.5
     # via boto3
 scipy==1.17.1 ; python_full_version < '3.12'
     # via networkx
@@ -540,7 +540,7 @@ six==1.17.0
     # via rfc3339-validator
 sniffio==1.3.1
     # via openai
-sse-starlette==4.0.1
+sse-starlette==5.0.0
     # via mcp
 starlette==1.11.2
     # via
@@ -557,7 +557,7 @@ tiktoken==0.14.0
     # via
     #   litellm
     #   parlant
-tokenizers==0.23.3
+tokenizers==1.0.1
     # via
     #   litellm
     #   parlant
@@ -573,11 +573,11 @@ types-aiofiles==25.1.0.20261220
     # via parlant
 types-cachetools==7.0.0.20260713
     # via parlant
-types-croniter==8.0.0.20261217
+types-croniter==8.0.1.20261229
     # via parlant
-types-jsonschema==4.26.0.20261220
+types-jsonschema==4.26.0.20261224
     # via parlant
-types-pyyaml==6.0.12.20261220
+types-pyyaml==6.0.12.20261229
     # via bounded-autonomous-refund-agent
 typing-extensions==4.16.0
     # via
@@ -618,7 +618,7 @@ tzdata==2026.6
     # via
     #   pandas
     #   python-dateutil
-uncalled-for==0.7.0
+uncalled-for==0.8.0
     # via fastmcp-slim
 urllib3==2.8.1
     # via
